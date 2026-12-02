@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="design_doc_mode" content="canvas">
+<title>Layout options — Map editor</title>
+<link rel="stylesheet" href="industry.css">
+<script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+<style>
+  body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body)}
+  a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-900)}
+  .dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
+  .dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}
+  .dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}
+  .dv-tname{font-family:var(--font-heading);font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text)}
+  .dv-sub{font:400 12.5px/1.5 var(--font-body);color:var(--color-neutral-700);max-width:760px;margin:0 0 24px}
+  .dv-opts{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
+  .dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+  .dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}
+  .dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 12px/1.4 var(--font-body);color:var(--color-neutral-700)}
+  .dv-olabel b{color:var(--color-text);font-weight:600}
+  .dv-card{max-width:100%;background:#fff;border:1px solid var(--color-neutral-300);box-shadow:var(--shadow-md);overflow:hidden}
+  .dv-opt:target .dv-oid{background:var(--color-accent);color:#fff}
+  .dv-next{margin:26px 0 0;font:12px/1.6 var(--font-body);color:var(--color-neutral-600)}
+
+  /* ---- shared mockup chrome ---- */
+  .mk{font-family:var(--font-body);font-size:13px;color:var(--color-text)}
+  .mk-nav{display:flex;align-items:center;gap:16px;height:52px;padding:0 18px;border-bottom:1px solid var(--color-neutral-300);background:#fff}
+  .mk-brand{font-family:var(--font-heading);font-weight:600;font-size:17px;letter-spacing:.12em;text-transform:uppercase}
+  .mk-brand em{font-style:normal;color:var(--color-accent-700)}
+  .mk-navsp{flex:1}
+  .mk-crumb{font-family:var(--font-heading);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600)}
+  .hd{font-family:var(--font-heading);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .sect{font-family:var(--font-heading);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--color-neutral-600);display:flex;align-items:center;gap:8px}
+  .sect::after{content:"";flex:1;height:1px;background:var(--color-neutral-300)}
+  .bp{position:relative;border:1px solid var(--color-neutral-400)}
+  .bp .corner{position:absolute;width:9px;height:9px}
+  .btn-sm{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-heading);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--color-neutral-400);background:transparent;color:var(--color-text);cursor:default}
+  .btn-sm.pri{background:var(--color-accent);border-color:var(--color-accent);color:#fff}
+  .icb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--color-neutral-400);background:#fff;color:var(--color-text)}
+  .icb.on{background:var(--color-accent-100);border-color:var(--color-accent);color:var(--color-accent-800)}
+  svg.lu{width:15px;height:15px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .swb{width:14px;height:14px;border:1px solid var(--color-neutral-500);flex:none}
+  .chip{display:inline-flex;align-items:baseline;gap:4px;font-size:10.5px;color:var(--color-neutral-700);background:var(--color-neutral-100);border:1px solid var(--color-neutral-200);padding:2px 6px;white-space:nowrap}
+  .chip b{font-family:var(--font-heading);font-size:11.5px;letter-spacing:.03em;color:var(--color-text);font-weight:600}
+  .mapwrap{position:relative;background:
+    repeating-linear-gradient(0deg,transparent,transparent 39px,var(--color-neutral-200) 39px,var(--color-neutral-200) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,var(--color-neutral-200) 39px,var(--color-neutral-200) 40px),
+    var(--color-bg)}
+  .mapwrap svg.geo{display:block}
+  .ztools{position:absolute;display:flex;flex-direction:column;gap:0}
+  .ztools .icb{width:32px;height:32px}
+  .ztools .icb + .icb{border-top:none}
+  .fld{display:flex;flex-direction:column;gap:5px}
+  .fld > label{font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-600)}
+  .inp{border:1px solid var(--color-neutral-400);background:#fff;padding:7px 9px;font-family:var(--font-body);font-size:13px;color:var(--color-text)}
+  .swatchrow{display:flex;gap:6px}
+  .swatchrow .sw{width:22px;height:22px;border:1px solid var(--color-neutral-400);position:relative}
+  .swatchrow .sw.sel{outline:2px solid var(--color-accent);outline-offset:2px}
+  .patrow{display:flex;gap:6px}
+  .patrow .pt{width:34px;height:22px;border:1px solid var(--color-neutral-400);background:#fff}
+  .ck{display:flex;align-items:center;gap:8px;font-size:13px}
+  .ck .box{width:14px;height:14px;border:1px solid var(--color-neutral-500);display:inline-flex;align-items:center;justify-content:center;flex:none;background:#fff}
+  .ck .box.on{background:var(--color-accent);border-color:var(--color-accent)}
+  .ck .box.on svg{stroke:#fff}
+  .ck select{margin-left:auto;font-family:var(--font-heading);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--color-neutral-300);background:#fff;color:var(--color-neutral-700);padding:2px 4px}
+  .tree{font-size:13px;line-height:1.9}
+  .tree .tw{display:flex;align-items:center;gap:7px;padding:1px 6px}
+  .tree .tw.on{background:var(--color-accent-100);border-left:2px solid var(--color-accent);color:var(--color-accent-900);font-weight:600}
+  .tree .lvl1{padding-left:22px}.tree .lvl2{padding-left:40px}
+  .tree .cnt{margin-left:auto;font:600 10px ui-monospace,Menlo,monospace;color:var(--color-neutral-500)}
+  .legrow{display:flex;align-items:center;gap:8px}
+  .stat-lb{font-family:var(--font-heading);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-500)}
+  .stat-v{font-family:var(--font-heading);font-size:19px;font-weight:600;letter-spacing:.02em}
+  .stat-s{font-size:10.5px;color:var(--color-neutral-600)}
+</style>
+</head>
+<body class="mk">
+
+<section class="dv-turn" id="t2">
+  <div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Combined: <a class="dv-oid" href="#1b">1b</a> panes + <a class="dv-oid" href="#1a">1a</a> editor tools + <a class="dv-oid" href="#1c">1c</a> legend &amp; floating toolbar</span></div>
+  <p class="dv-sub">Analysis pane now benchmarks each stat against Africa <em>and</em> the world, and can be hidden — <a class="dv-oid" href="#2a">2a</a> shows it open, <a class="dv-oid" href="#2b">2b</a> collapsed to a rail (map gets the space).</p>
+  <div class="dv-opts">
+
+    <!-- ============ 2a — combined, analysis open ============ -->
+    <div class="dv-opt" id="2a">
+      <div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a><b>Combined</b> · analysis pane open, benchmarked vs Africa + World</div>
+      <div class="dv-card" style="width:1560px">
+        <div class="mk-nav">
+          <span class="mk-brand">ATLAS<em>/BENCH</em></span>
+          <span class="mk-crumb">Africa · Countries</span>
+          <span class="mk-navsp"></span>
+          <button class="btn-sm" style="background:var(--color-accent-100);border-color:var(--color-accent)"><svg class="lu" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M15 3v18"/></svg>Analysis</button>
+        </div>
+        <div style="display:flex">
+          <!-- left: editor tools (from 1a) -->
+          <div style="width:300px;border-right:1px solid var(--color-neutral-300);background:#fff;padding:16px;display:flex;flex-direction:column;gap:18px">
+            <div class="fld">
+              <div class="sect">Map</div>
+              <div class="inp" style="display:flex;align-items:center;gap:8px;margin-top:6px"><svg class="lu" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/></svg>Africa — Countries<svg class="lu" style="margin-left:auto" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div style="font-size:11px;color:var(--color-neutral-500)">Depth: continent → country. Drill to provinces where available.</div>
+            </div>
+            <div class="fld">
+              <div class="sect">Paint</div>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+                <div class="fld"><label>Fill</label><div class="swatchrow" id="swr-2a"></div></div>
+                <div class="fld"><label>Pattern</label><div class="patrow" id="ptr-2a"></div></div>
+                <div style="font-size:11px;color:var(--color-neutral-500)">Pick a fill, then click territories. Click again to remove.</div>
+              </div>
+            </div>
+            <div class="fld">
+              <div class="sect">Data categories</div>
+              <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px" id="cats-2a"></div>
+            </div>
+            <div class="fld">
+              <div class="sect">Selected group</div>
+              <div class="bp" style="padding:10px 12px;margin-top:6px">
+                <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+                <div class="legrow"><span class="swb" data-fill="g2"></span><input class="inp" style="flex:1;font-weight:600;min-width:0" value="Sahel Belt"></div>
+                <div style="font-size:11px;color:var(--color-neutral-600);margin-top:7px;line-height:1.6">Mauritania · Mali · Niger · Chad · Sudan · Burkina Faso</div>
+                <div style="display:flex;gap:8px;margin-top:9px"><button class="btn-sm" style="font-size:11px;padding:5px 9px">Clear group</button><button class="btn-sm" style="font-size:11px;padding:5px 9px">Isolate</button></div>
+              </div>
+            </div>
+          </div>
+          <!-- map with 1c legend + floating toolbar -->
+          <div class="mapwrap" style="flex:1;height:840px">
+            <svg class="geo" id="map-2a" width="866" height="840"></svg>
+            <div style="position:absolute;top:14px;right:14px;display:flex;gap:8px;background:#fff;border:1px solid var(--color-neutral-300);padding:8px;box-shadow:var(--shadow-sm)">
+              <button class="icb on" title="Paint"><svg class="lu" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
+              <button class="icb" title="Erase"><svg class="lu" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
+              <button class="icb" title="Layers"><svg class="lu" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></button>
+              <button class="icb" title="Text"><svg class="lu" viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></button>
+              <span style="width:1px;background:var(--color-neutral-300)"></span>
+              <button class="btn-sm"><svg class="lu" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Compare</button>
+              <button class="btn-sm pri"><svg class="lu" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Export</button>
+            </div>
+            <div class="ztools" style="right:14px;bottom:14px">
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+            </div>
+            <div class="bp" style="position:absolute;left:14px;bottom:14px;background:#fff;padding:12px 14px;width:330px;border-color:var(--color-neutral-400)">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="sect" style="margin-bottom:8px">Legend<span style="flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:10px;letter-spacing:.08em;color:var(--color-accent-800);border:1px solid var(--color-accent-300);background:var(--color-accent-100);padding:2px 6px;text-transform:uppercase">Headline: population</span></div>
+              <div style="display:flex;flex-direction:column;gap:7px;font-size:13px">
+                <div class="legrow"><span class="swb" data-fill="g1"></span>Maghreb<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">105.4M</b></div>
+                <div class="legrow" style="background:var(--color-accent-100);margin:0 -6px;padding:2px 6px"><span class="swb" data-fill="g2"></span>Sahel Belt<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">151.8M</b></div>
+                <div class="legrow"><span class="swb" data-fill="g3"></span>East African Community<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">321.6M</b></div>
+                <div class="legrow"><span class="swb" data-fill="g4"></span>Southern Cone<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">121.3M</b></div>
+              </div>
+              <div style="font-size:10.5px;color:var(--color-neutral-500);margin-top:9px;padding-top:7px;border-top:1px dashed var(--color-neutral-300)">Click a row for the full breakdown →</div>
+            </div>
+          </div>
+          <!-- right: analysis (from 1b) with world benchmarks -->
+          <div style="width:392px;border-left:1px solid var(--color-neutral-300);background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:14px;height:840px;box-sizing:border-box;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="sect" style="flex:1">Analysis · per group</div>
+              <button class="icb" title="Hide analysis" style="width:26px;height:26px"><svg class="lu" viewBox="0 0 24 24"><path d="M6 17l5-5-5-5M13 17l5-5-5-5"/></svg></button>
+            </div>
+            <div style="display:flex;border:1px solid var(--color-neutral-400);width:max-content">
+              <span style="font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;color:var(--color-neutral-600)">vs Africa</span>
+              <span style="font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;color:var(--color-neutral-600);border-left:1px solid var(--color-neutral-400)">vs World</span>
+              <span style="font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;background:var(--color-accent);color:#fff;border-left:1px solid var(--color-accent)">Both</span>
+            </div>
+            <div class="bp" style="padding:12px 14px">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="legrow" style="margin-bottom:9px"><span class="swb" data-fill="g2"></span><b class="hd" style="font-size:15px">Sahel Belt</b><span style="margin-left:auto;font-size:11px;color:var(--color-neutral-500)">6 countries</span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px 14px">
+                <div><div class="stat-lb">Population · sum</div><div class="stat-v">151.8M</div><div class="stat-s">10.1% Africa · <b>1.9% World</b></div></div>
+                <div><div class="stat-lb">GDP · sum</div><div class="stat-v">$164B</div><div class="stat-s">5.4% Africa · <b>0.15% World</b></div></div>
+                <div><div class="stat-lb">Life exp. · pop-weighted</div><div class="stat-v">62.9 yrs</div><div class="stat-s">−3.6 vs Africa · <b>−10.3 vs World</b></div></div>
+                <div><div class="stat-lb">Land area · sum</div><div class="stat-v">7.42M km²</div><div class="stat-s">24.5% Africa · <b>5.7% world land</b></div></div>
+                <div><div class="stat-lb">Freshwater lakes · sum</div><div class="stat-v">28</div><div class="stat-s">max: Chad (9)</div></div>
+                <div><div class="stat-lb">GDP per capita · Σ÷Σ</div><div class="stat-v">$1,080</div><div class="stat-s">Africa $2,720 · <b>World $13,940</b></div></div>
+              </div>
+            </div>
+            <div class="bp" style="padding:12px 14px">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="legrow" style="margin-bottom:9px"><span class="swb" data-fill="g3"></span><b class="hd" style="font-size:15px">East African Community</b><span style="margin-left:auto;font-size:11px;color:var(--color-neutral-500)">7 countries</span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px 14px">
+                <div><div class="stat-lb">Population · sum</div><div class="stat-v">321.6M</div><div class="stat-s">21.4% Africa · <b>3.9% World</b></div></div>
+                <div><div class="stat-lb">GDP · sum</div><div class="stat-v">$346B</div><div class="stat-s">11.4% Africa · <b>0.32% World</b></div></div>
+                <div><div class="stat-lb">Life exp. · pop-weighted</div><div class="stat-v">64.2 yrs</div><div class="stat-s">−2.3 vs Africa · <b>−9.0 vs World</b></div></div>
+                <div><div class="stat-lb">Land area · sum</div><div class="stat-v">4.82M km²</div><div class="stat-s">15.9% Africa · <b>3.7% world land</b></div></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;color:var(--color-neutral-500);font-size:12px"><svg class="lu" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>2 more groups</div>
+            <button class="btn-sm" style="justify-content:center"><svg class="lu" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/></svg>Compare all groups</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 2b — combined, analysis hidden ============ -->
+    <div class="dv-opt" id="2b">
+      <div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a><b>Combined</b> · analysis collapsed to a rail — map takes the space</div>
+      <div class="dv-card" style="width:1560px">
+        <div class="mk-nav">
+          <span class="mk-brand">ATLAS<em>/BENCH</em></span>
+          <span class="mk-crumb">Africa · Countries</span>
+          <span class="mk-navsp"></span>
+          <button class="btn-sm"><svg class="lu" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M15 3v18"/></svg>Analysis</button>
+        </div>
+        <div style="display:flex">
+          <div style="width:300px;border-right:1px solid var(--color-neutral-300);background:#fff;padding:16px;display:flex;flex-direction:column;gap:18px">
+            <div class="fld">
+              <div class="sect">Map</div>
+              <div class="inp" style="display:flex;align-items:center;gap:8px;margin-top:6px"><svg class="lu" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/></svg>Africa — Countries<svg class="lu" style="margin-left:auto" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+            </div>
+            <div class="fld">
+              <div class="sect">Paint</div>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+                <div class="fld"><label>Fill</label><div class="swatchrow" id="swr-2b"></div></div>
+                <div class="fld"><label>Pattern</label><div class="patrow" id="ptr-2b"></div></div>
+              </div>
+            </div>
+            <div class="fld">
+              <div class="sect">Data categories</div>
+              <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px" id="cats-2b"></div>
+            </div>
+            <div class="fld">
+              <div class="sect">Selected group</div>
+              <div class="bp" style="padding:10px 12px;margin-top:6px">
+                <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+                <div class="legrow"><span class="swb" data-fill="g2"></span><input class="inp" style="flex:1;font-weight:600;min-width:0" value="Sahel Belt"></div>
+                <div style="display:flex;gap:8px;margin-top:9px"><button class="btn-sm" style="font-size:11px;padding:5px 9px">Clear group</button><button class="btn-sm" style="font-size:11px;padding:5px 9px">Isolate</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="mapwrap" style="flex:1;height:840px">
+            <svg class="geo" id="map-2b" width="1186" height="840"></svg>
+            <div style="position:absolute;top:14px;right:14px;display:flex;gap:8px;background:#fff;border:1px solid var(--color-neutral-300);padding:8px;box-shadow:var(--shadow-sm)">
+              <button class="icb on" title="Paint"><svg class="lu" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
+              <button class="icb" title="Erase"><svg class="lu" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
+              <button class="icb" title="Layers"><svg class="lu" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></button>
+              <button class="icb" title="Text"><svg class="lu" viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></button>
+              <span style="width:1px;background:var(--color-neutral-300)"></span>
+              <button class="btn-sm"><svg class="lu" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Compare</button>
+              <button class="btn-sm pri"><svg class="lu" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Export</button>
+            </div>
+            <div class="ztools" style="right:14px;bottom:14px">
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+            </div>
+            <div class="bp" style="position:absolute;left:14px;bottom:14px;background:#fff;padding:12px 14px;width:330px;border-color:var(--color-neutral-400)">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="sect" style="margin-bottom:8px">Legend<span style="flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:10px;letter-spacing:.08em;color:var(--color-accent-800);border:1px solid var(--color-accent-300);background:var(--color-accent-100);padding:2px 6px;text-transform:uppercase">Headline: population</span></div>
+              <div style="display:flex;flex-direction:column;gap:7px;font-size:13px">
+                <div class="legrow"><span class="swb" data-fill="g1"></span>Maghreb<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">105.4M</b></div>
+                <div class="legrow"><span class="swb" data-fill="g2"></span>Sahel Belt<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">151.8M</b></div>
+                <div class="legrow"><span class="swb" data-fill="g3"></span>East African Community<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">321.6M</b></div>
+                <div class="legrow"><span class="swb" data-fill="g4"></span>Southern Cone<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">121.3M</b></div>
+              </div>
+            </div>
+          </div>
+          <!-- collapsed analysis rail -->
+          <div style="width:36px;border-left:1px solid var(--color-neutral-300);background:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0">
+            <button class="icb" title="Show analysis" style="width:26px;height:26px"><svg class="lu" viewBox="0 0 24 24"><path d="M18 17l-5-5 5-5M11 17l-5-5 5-5"/></svg></button>
+            <svg class="lu" viewBox="0 0 24 24" style="color:var(--color-accent-700)"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/></svg>
+            <span style="writing-mode:vertical-rl;font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--color-neutral-600)">Analysis · 4 groups</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "build <a class="dv-oid" href="#2a">2a</a> as the working prototype" · "move the legend to the right of the map" · "show the compare-mode screen"</p>
+</section>
+
+<section class="dv-turn" id="t1">
+  <div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Layout × stats-placement options — Africa, country level</span></div>
+  <p class="dv-sub">Same product, three arrangements. Groups shown: Maghreb, Sahel Belt (striped — pattern demo), East African Community, Southern Cone. All figures are placeholders. Geometry is real (Natural Earth).</p>
+  <div class="dv-opts">
+
+    <!-- ============ 1a — MapChart-style, stats inside legend ============ -->
+    <div class="dv-opt" id="1a">
+      <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a><b>Workbench</b> · map + one tool column · stats live inside the on-map legend</div>
+      <div class="dv-card" style="width:1380px">
+        <div class="mk-nav">
+          <span class="mk-brand">ATLAS<em>/BENCH</em></span>
+          <span class="mk-crumb">Africa · Countries</span>
+          <span class="mk-navsp"></span>
+          <button class="btn-sm"><svg class="lu" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Compare</button>
+          <button class="btn-sm pri"><svg class="lu" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Export</button>
+        </div>
+        <div style="display:flex">
+          <div class="mapwrap" style="flex:1;height:800px">
+            <svg class="geo" id="map-1a" width="990" height="800"></svg>
+            <!-- title block -->
+            <div class="bp" style="position:absolute;top:16px;left:16px;background:#fff;padding:10px 14px;border-color:var(--color-neutral-400)">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="hd" style="font-size:17px">African regional groupings</div>
+              <div style="font-size:11.5px;color:var(--color-neutral-600)">Draft 03 · data year 2025 · placeholder figures</div>
+            </div>
+            <!-- zoom -->
+            <div class="ztools" style="right:16px;top:16px">
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+            </div>
+            <!-- legend with stats -->
+            <div class="bp" style="position:absolute;left:16px;bottom:16px;background:#fff;padding:12px 14px;width:492px;border-color:var(--color-neutral-400)">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="sect" style="margin-bottom:10px">Legend · 4 groups · 24 territories</div>
+              <div style="display:flex;flex-direction:column;gap:9px">
+                <div>
+                  <div class="legrow"><span class="swb" data-fill="g1"></span><b style="font-size:13px">Maghreb</b><span style="color:var(--color-neutral-500);font-size:11px">4 countries</span></div>
+                  <div style="display:flex;gap:5px;margin:5px 0 0 22px;flex-wrap:wrap"><span class="chip">POP <b>105.4M</b></span><span class="chip">GDP <b>$581B</b></span><span class="chip">LIFE <b>76.1y</b></span><span class="chip">AREA <b>4.79M km²</b></span><span class="chip">LAKES <b>12</b></span></div>
+                </div>
+                <div>
+                  <div class="legrow"><span class="swb" data-fill="g2"></span><b style="font-size:13px">Sahel Belt</b><span style="color:var(--color-neutral-500);font-size:11px">6 countries</span></div>
+                  <div style="display:flex;gap:5px;margin:5px 0 0 22px;flex-wrap:wrap"><span class="chip">POP <b>151.8M</b></span><span class="chip">GDP <b>$164B</b></span><span class="chip">LIFE <b>62.9y</b></span><span class="chip">AREA <b>7.42M km²</b></span><span class="chip">LAKES <b>28</b></span></div>
+                </div>
+                <div>
+                  <div class="legrow"><span class="swb" data-fill="g3"></span><b style="font-size:13px">East African Community</b><span style="color:var(--color-neutral-500);font-size:11px">7 countries</span></div>
+                  <div style="display:flex;gap:5px;margin:5px 0 0 22px;flex-wrap:wrap"><span class="chip">POP <b>321.6M</b></span><span class="chip">GDP <b>$346B</b></span><span class="chip">LIFE <b>64.2y</b></span><span class="chip">AREA <b>4.82M km²</b></span><span class="chip">LAKES <b>61</b></span></div>
+                </div>
+                <div>
+                  <div class="legrow"><span class="swb" data-fill="g4"></span><b style="font-size:13px">Southern Cone</b><span style="color:var(--color-neutral-500);font-size:11px">7 countries</span></div>
+                  <div style="display:flex;gap:5px;margin:5px 0 0 22px;flex-wrap:wrap"><span class="chip">POP <b>121.3M</b></span><span class="chip">GDP <b>$497B</b></span><span class="chip">LIFE <b>64.8y</b></span><span class="chip">AREA <b>4.05M km²</b></span><span class="chip">LAKES <b>19</b></span></div>
+                </div>
+              </div>
+              <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--color-neutral-300);font-size:10.5px;color:var(--color-neutral-500)">Caption: groupings are illustrative, not political designations.</div>
+            </div>
+          </div>
+          <!-- tool column -->
+          <div style="width:390px;border-left:1px solid var(--color-neutral-300);background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:18px">
+            <div class="fld">
+              <div class="sect">Map</div>
+              <div style="display:flex;gap:8px;margin-top:6px">
+                <div class="inp" style="flex:1;display:flex;align-items:center;gap:8px"><svg class="lu" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/></svg>Africa — Countries<svg class="lu" style="margin-left:auto" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+              </div>
+              <div style="font-size:11px;color:var(--color-neutral-500)">Depth: continent → country. Switch to World, or drill to provinces where available.</div>
+            </div>
+            <div class="fld">
+              <div class="sect">Paint</div>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+                <div class="fld"><label>Fill</label><div class="swatchrow" id="swr-1a"></div></div>
+                <div class="fld"><label>Pattern</label><div class="patrow" id="ptr-1a"></div></div>
+                <div style="font-size:11px;color:var(--color-neutral-500)">Pick a fill, then click territories on the map. Click again to remove.</div>
+              </div>
+            </div>
+            <div class="fld">
+              <div class="sect">Data categories</div>
+              <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px" id="cats-1a"></div>
+              <div style="font-size:11px;color:var(--color-neutral-500);margin-top:2px">Checked categories are computed per legend group and shown as chips.</div>
+            </div>
+            <div class="fld">
+              <div class="sect">Selected group</div>
+              <div class="bp" style="padding:10px 12px;margin-top:6px">
+                <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+                <div class="legrow"><span class="swb" data-fill="g2"></span><input class="inp" style="flex:1;font-weight:600" value="Sahel Belt"></div>
+                <div style="font-size:11px;color:var(--color-neutral-600);margin-top:7px;line-height:1.6">Mauritania · Mali · Niger · Chad · Sudan · Burkina Faso</div>
+                <div style="display:flex;gap:8px;margin-top:9px"><button class="btn-sm" style="font-size:11px;padding:5px 9px">Clear group</button><button class="btn-sm" style="font-size:11px;padding:5px 9px">Isolate</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 1b — Three-pane, stats in right analysis panel ============ -->
+    <div class="dv-opt" id="1b">
+      <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a><b>Studio</b> · tools / map / analysis three-pane · legend stays clean, stats get a dedicated panel</div>
+      <div class="dv-card" style="width:1560px">
+        <div class="mk-nav">
+          <span class="mk-brand">ATLAS<em>/BENCH</em></span>
+          <span class="mk-crumb">Project: African regional groupings</span>
+          <span class="mk-navsp"></span>
+          <button class="btn-sm"><svg class="lu" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Compare</button>
+          <button class="btn-sm pri"><svg class="lu" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Export</button>
+        </div>
+        <div style="display:flex">
+          <!-- left tools -->
+          <div style="width:300px;border-right:1px solid var(--color-neutral-300);background:#fff;padding:16px;display:flex;flex-direction:column;gap:18px">
+            <div class="fld">
+              <div class="sect">Map depth</div>
+              <div class="tree" style="margin-top:6px">
+                <div class="tw"><svg class="lu" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/></svg>World — countries<span class="cnt">196</span></div>
+                <div class="tw lvl1 on"><svg class="lu" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/></svg>Africa — countries<span class="cnt">54</span></div>
+                <div class="tw lvl2" style="color:var(--color-neutral-500)">Nigeria — states<span class="cnt">37</span></div>
+                <div class="tw lvl2" style="color:var(--color-neutral-500)">South Africa — provinces<span class="cnt">9</span></div>
+                <div class="tw lvl1" style="color:var(--color-neutral-500)">Europe — countries<span class="cnt">44</span></div>
+                <div class="tw lvl1" style="color:var(--color-neutral-500)">USA — states<span class="cnt">50</span></div>
+              </div>
+            </div>
+            <div class="fld">
+              <div class="sect">Paint</div>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+                <div class="fld"><label>Fill</label><div class="swatchrow" id="swr-1b"></div></div>
+                <div class="fld"><label>Pattern</label><div class="patrow" id="ptr-1b"></div></div>
+              </div>
+            </div>
+            <div class="fld">
+              <div class="sect">Data categories</div>
+              <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px" id="cats-1b"></div>
+            </div>
+            <div class="fld">
+              <div class="sect">Map text</div>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+                <div class="fld"><label>Title</label><input class="inp" value="African regional groupings"></div>
+                <div class="fld"><label>Caption</label><input class="inp" value="Groupings are illustrative."></div>
+              </div>
+            </div>
+          </div>
+          <!-- map -->
+          <div class="mapwrap" style="flex:1;height:840px">
+            <svg class="geo" id="map-1b" width="880" height="840"></svg>
+            <div class="ztools" style="right:14px;bottom:14px">
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+              <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+            </div>
+            <!-- clean legend -->
+            <div class="bp" style="position:absolute;left:14px;bottom:14px;background:#fff;padding:11px 13px;border-color:var(--color-neutral-400)">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="hd" style="font-size:14px;margin-bottom:2px">African regional groupings</div>
+              <div style="display:flex;flex-direction:column;gap:5px;margin-top:7px;font-size:12.5px">
+                <div class="legrow"><span class="swb" data-fill="g1"></span>Maghreb</div>
+                <div class="legrow"><span class="swb" data-fill="g2"></span>Sahel Belt</div>
+                <div class="legrow"><span class="swb" data-fill="g3"></span>East African Community</div>
+                <div class="legrow"><span class="swb" data-fill="g4"></span>Southern Cone</div>
+              </div>
+              <div style="font-size:10.5px;color:var(--color-neutral-500);margin-top:8px">Groupings are illustrative.</div>
+            </div>
+          </div>
+          <!-- right analysis -->
+          <div style="width:392px;border-left:1px solid var(--color-neutral-300);background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:14px;height:840px;box-sizing:border-box;overflow:hidden">
+            <div class="sect">Analysis · per group</div>
+            <div class="bp" style="padding:12px 14px">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="legrow" style="margin-bottom:9px"><span class="swb" data-fill="g2"></span><b class="hd" style="font-size:15px">Sahel Belt</b><span style="margin-left:auto;font-size:11px;color:var(--color-neutral-500)">6 countries</span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px">
+                <div><div class="stat-lb">Population · sum</div><div class="stat-v">151.8M</div><div class="stat-s">10.1% of Africa</div></div>
+                <div><div class="stat-lb">GDP · sum</div><div class="stat-v">$164B</div><div class="stat-s">5.4% of Africa</div></div>
+                <div><div class="stat-lb">Life exp. · pop-weighted</div><div class="stat-v">62.9 yrs</div><div class="stat-s">range 60.1–66.3</div></div>
+                <div><div class="stat-lb">Land area · sum</div><div class="stat-v">7.42M km²</div><div class="stat-s">24.5% of Africa</div></div>
+                <div><div class="stat-lb">Freshwater lakes · sum</div><div class="stat-v">28</div><div class="stat-s">max: Chad (9)</div></div>
+                <div><div class="stat-lb">GDP per capita · Σ÷Σ</div><div class="stat-v">$1,080</div><div class="stat-s">vs $2,720 Africa</div></div>
+              </div>
+            </div>
+            <div class="bp" style="padding:12px 14px">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="legrow" style="margin-bottom:9px"><span class="swb" data-fill="g3"></span><b class="hd" style="font-size:15px">East African Community</b><span style="margin-left:auto;font-size:11px;color:var(--color-neutral-500)">7 countries</span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px">
+                <div><div class="stat-lb">Population · sum</div><div class="stat-v">321.6M</div><div class="stat-s">21.4% of Africa</div></div>
+                <div><div class="stat-lb">GDP · sum</div><div class="stat-v">$346B</div><div class="stat-s">11.4% of Africa</div></div>
+                <div><div class="stat-lb">Life exp. · pop-weighted</div><div class="stat-v">64.2 yrs</div><div class="stat-s">range 59.8–68.9</div></div>
+                <div><div class="stat-lb">Land area · sum</div><div class="stat-v">4.82M km²</div><div class="stat-s">15.9% of Africa</div></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;color:var(--color-neutral-500);font-size:12px">
+              <svg class="lu" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>2 more groups
+            </div>
+            <button class="btn-sm" style="justify-content:center"><svg class="lu" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/></svg>Compare all groups</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 1c — Full-bleed map, hybrid stats ============ -->
+    <div class="dv-opt" id="1c">
+      <div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a><b>Drafting table</b> · full-bleed map, floating panels · one headline stat in legend, full breakdown in a drawer</div>
+      <div class="dv-card" style="width:1440px">
+        <div class="mapwrap" style="height:880px">
+          <svg class="geo" id="map-1c" width="1440" height="880"></svg>
+          <!-- top bar floating -->
+          <div style="position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:flex-start;gap:12px;pointer-events:none">
+            <div class="bp" style="background:#fff;padding:10px 14px;border-color:var(--color-neutral-400)">
+              <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+              <div class="mk-brand" style="font-size:14px">ATLAS<em>/BENCH</em></div>
+              <div class="hd" style="font-size:18px;margin-top:3px">African regional groupings</div>
+              <div style="font-size:11px;color:var(--color-neutral-600)">Africa · countries · draft 03</div>
+            </div>
+            <span style="flex:1"></span>
+            <div style="display:flex;gap:8px;background:#fff;border:1px solid var(--color-neutral-300);padding:8px;box-shadow:var(--shadow-sm)">
+              <button class="icb on" title="Paint"><svg class="lu" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
+              <button class="icb" title="Data"><svg class="lu" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></button>
+              <button class="icb" title="Layers"><svg class="lu" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></button>
+              <button class="icb" title="Text"><svg class="lu" viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></button>
+              <span style="width:1px;background:var(--color-neutral-300)"></span>
+              <button class="btn-sm"><svg class="lu" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Compare</button>
+              <button class="btn-sm pri"><svg class="lu" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Export</button>
+            </div>
+          </div>
+          <!-- legend, headline stat -->
+          <div class="bp" style="position:absolute;left:14px;bottom:14px;background:#fff;padding:12px 14px;width:330px;border-color:var(--color-neutral-400)">
+            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+            <div class="sect" style="margin-bottom:8px">Legend<span style="flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:10px;letter-spacing:.08em;color:var(--color-accent-800);border:1px solid var(--color-accent-300);background:var(--color-accent-100);padding:2px 6px;text-transform:uppercase">Headline: population</span></div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:13px">
+              <div class="legrow"><span class="swb" data-fill="g1"></span>Maghreb<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">105.4M</b></div>
+              <div class="legrow"><span class="swb" data-fill="g2"></span>Sahel Belt<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">151.8M</b></div>
+              <div class="legrow"><span class="swb" data-fill="g3"></span>East African Community<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">321.6M</b></div>
+              <div class="legrow"><span class="swb" data-fill="g4"></span>Southern Cone<b style="margin-left:auto;font-family:var(--font-heading);font-size:14px">121.3M</b></div>
+            </div>
+            <div style="font-size:10.5px;color:var(--color-neutral-500);margin-top:9px;padding-top:7px;border-top:1px dashed var(--color-neutral-300)">Click a row for the full breakdown →</div>
+          </div>
+          <!-- zoom -->
+          <div class="ztools" style="left:14px;top:150px">
+            <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+            <button class="icb"><svg class="lu" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+          </div>
+          <!-- analysis drawer (open) -->
+          <div style="position:absolute;top:110px;right:14px;bottom:14px;width:400px;background:#fff;border:1px solid var(--color-neutral-300);box-shadow:var(--shadow-lg);display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--color-neutral-300)">
+              <span class="swb" data-fill="g3"></span><b class="hd" style="font-size:16px">East African Community</b>
+              <button class="icb" style="margin-left:auto;width:26px;height:26px"><svg class="lu" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            </div>
+            <div style="padding:14px;display:flex;flex-direction:column;gap:14px;overflow:hidden">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 14px">
+                <div><div class="stat-lb">Population · sum</div><div class="stat-v">321.6M</div><div class="stat-s">21.4% of Africa</div></div>
+                <div><div class="stat-lb">GDP · sum</div><div class="stat-v">$346B</div><div class="stat-s">11.4% of Africa</div></div>
+                <div><div class="stat-lb">Life exp. · pop-weighted</div><div class="stat-v">64.2 yrs</div><div class="stat-s">range 59.8–68.9</div></div>
+                <div><div class="stat-lb">Land area · sum</div><div class="stat-v">4.82M km²</div><div class="stat-s">15.9% of Africa</div></div>
+                <div><div class="stat-lb">Freshwater lakes · sum</div><div class="stat-v">61</div><div class="stat-s">max: Tanzania (22)</div></div>
+                <div><div class="stat-lb">GDP per capita · Σ÷Σ</div><div class="stat-v">$1,076</div><div class="stat-s">vs $2,720 Africa</div></div>
+              </div>
+              <div>
+                <div class="sect" style="margin-bottom:8px">Members · 7</div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;font-size:11.5px">
+                  <span class="chip">Kenya</span><span class="chip">Tanzania</span><span class="chip">Uganda</span><span class="chip">Rwanda</span><span class="chip">Burundi</span><span class="chip">S. Sudan</span><span class="chip">DR Congo</span>
+                </div>
+              </div>
+              <div>
+                <div class="sect" style="margin-bottom:8px">Share of continental population</div>
+                <div style="display:flex;flex-direction:column;gap:5px" id="bars-1c"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "build <a class="dv-oid" href="#1b">1b</a> as the working prototype" · "1c but with the tool column from <a class="dv-oid" href="#1a">1a</a>" · "show the compare-mode screen for 1b"</p>
+</section>
+
+<script>
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const GROUPS = {
+  g1:{names:["Morocco","Algeria","Tunisia","Libya"]},
+  g2:{names:["Mauritania","Mali","Niger","Chad","Sudan","Burkina Faso"],pattern:true},
+  g3:{names:["Kenya","Tanzania","Uganda","Rwanda","Burundi","S. Sudan","Dem. Rep. Congo"]},
+  g4:{names:["South Africa","Namibia","Botswana","Zimbabwe","Mozambique","Lesotho","eSwatini","Swaziland"]}
+};
+const AFRICA = new Set(["Morocco","Algeria","Tunisia","Libya","Egypt","W. Sahara","Western Sahara","Mauritania","Mali","Niger","Chad","Sudan","S. Sudan","Burkina Faso","Senegal","Gambia","Guinea-Bissau","Guinea","Sierra Leone","Liberia","Côte d'Ivoire","Ghana","Togo","Benin","Nigeria","Cameroon","Central African Rep.","Eq. Guinea","Gabon","Congo","Dem. Rep. Congo","Uganda","Kenya","Tanzania","Rwanda","Burundi","Ethiopia","Eritrea","Djibouti","Somalia","Somaliland","Angola","Zambia","Malawi","Mozambique","Zimbabwe","Botswana","Namibia","South Africa","Lesotho","eSwatini","Swaziland","Madagascar"]);
+function groupOf(name){ for(const [k,g] of Object.entries(GROUPS)) if(g.names.includes(name)) return k; return null; }
+
+function fills(svgSel, uid){
+  const a3=css('--color-accent-300')||'#aec3d8', a5=css('--color-accent')||'#5980a6', a7=css('--color-accent-700')||'#416080', paper='#ffffff';
+  const defs = svgSel.append('defs');
+  const p = defs.append('pattern').attr('id','stripe-'+uid).attr('width',7).attr('height',7).attr('patternTransform','rotate(45)').attr('patternUnits','userSpaceOnUse');
+  p.append('rect').attr('width',7).attr('height',7).attr('fill',paper);
+  p.append('line').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',7).attr('stroke',a5).attr('stroke-width',3);
+  return {g1:a7, g2:`url(#stripe-${uid})`, g3:a5, g4:a3, none:paper};
+}
+
+async function main(){
+  const topo = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')).json();
+  const all = topojson.feature(topo, topo.objects.countries).features;
+  const africa = all.filter(f => AFRICA.has(f.properties.name));
+  const fc = {type:'FeatureCollection', features:africa};
+  const strokeC = css('--color-neutral-500')||'#8a8f94';
+  const gridC = css('--color-accent-200')||'#cdd9e6';
+
+  for (const id of ['map-1a','map-1b','map-1c','map-2a','map-2b']){
+    const svg = d3.select('#'+id);
+    const w = +svg.attr('width'), h = +svg.attr('height');
+    const F = fills(svg, id);
+    const proj = d3.geoMercator().fitExtent([[36,36],[w-36,h-36]], fc);
+    const path = d3.geoPath(proj);
+    svg.append('path').attr('d', path(d3.geoGraticule10())).attr('fill','none').attr('stroke',gridC).attr('stroke-width',.6).attr('stroke-dasharray','2 3');
+    svg.append('g').selectAll('path').data(africa).join('path')
+      .attr('d', path)
+      .attr('fill', d => F[groupOf(d.properties.name)||'none'])
+      .attr('stroke', strokeC).attr('stroke-width',.7).attr('stroke-linejoin','round');
+    // highlight ring on selected group for 1a (Sahel)
+    if(id==='map-1a'||id==='map-2a'||id==='map-2b'){
+      svg.append('g').selectAll('path').data(africa.filter(d=>groupOf(d.properties.name)==='g2')).join('path')
+        .attr('d',path).attr('fill','none').attr('stroke',css('--color-accent-800')||'#33506e').attr('stroke-width',1.6);
+    }
+  }
+  // legend swatches in HTML
+  const F = {g1:css('--color-accent-700'), g2:'repeating-linear-gradient(45deg,#fff 0 2px,'+css('--color-accent')+' 2px 5px)', g3:css('--color-accent'), g4:css('--color-accent-300')};
+  document.querySelectorAll('.swb').forEach(el=>{ const k=el.dataset.fill; if(k==='g2') el.style.background=F.g2; else el.style.background=F[k]; });
+  // palette rows
+  const ramp=[css('--color-accent-200'),css('--color-accent-300'),css('--color-accent'),css('--color-accent-700'),css('--color-accent-900'),css('--color-neutral-400'),css('--color-neutral-700')];
+  for(const rid of ['swr-1a','swr-1b','swr-2a','swr-2b']){ const row=document.getElementById(rid); if(!row) continue;
+    ramp.forEach((c,i)=>{ const d=document.createElement('div'); d.className='sw'+(i===2?' sel':''); d.style.background=c; row.appendChild(d); }); }
+  for(const rid of ['ptr-1a','ptr-1b','ptr-2a','ptr-2b']){ const row=document.getElementById(rid); if(!row) continue;
+    const pats=['none','repeating-linear-gradient(45deg,#fff 0 2px,'+css('--color-accent')+' 2px 5px)','repeating-linear-gradient(-45deg,#fff 0 3px,'+css('--color-accent-300')+' 3px 6px)','radial-gradient('+css('--color-accent')+' 1.2px, #fff 1.3px)'];
+    pats.forEach((p,i)=>{ const d=document.createElement('div'); d.className='pt'; if(i===0){d.style.background='#fff';} else {d.style.background=p; d.style.backgroundSize=i===3?'6px 6px':'auto';} if(i===1){d.style.outline='2px solid '+css('--color-accent');d.style.outlineOffset='2px';} row.appendChild(d); }); }
+  // category checklists
+  const cats=[["Population","SUM"],["GDP","SUM"],["Life expectancy","W-AVG"],["Land area","SUM"],["Freshwater lakes","SUM"]];
+  for(const cid of ['cats-1a','cats-1b','cats-2a','cats-2b']){ const box=document.getElementById(cid); if(!box) continue;
+    cats.forEach(([n,agg],i)=>{ const on=i<5; const row=document.createElement('div'); row.className='ck';
+      row.innerHTML='<span class="box'+(on?' on':'')+'">'+(on?'<svg class="lu" style="width:10px;height:10px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>':'')+'</span><span>'+n+'</span><select><option>'+agg+'</option><option>SUM</option><option>AVG</option><option>W-AVG</option><option>MIN–MAX</option><option>% OF TOTAL</option></select>';
+      box.appendChild(row); }); }
+  // bars 1c
+  const bars=[["EAC",21.4,'g3'],["Sahel Belt",10.1,'g2'],["Maghreb",7.0,'g1'],["Southern Cone",8.1,'g4'],["Unassigned",53.4,null]];
+  const bx=document.getElementById('bars-1c');
+  if(bx) bars.forEach(([n,v,g])=>{ const r=document.createElement('div'); r.style.cssText='display:flex;align-items:center;gap:8px;font-size:11px';
+    const fill = g? (g==='g2'? 'repeating-linear-gradient(45deg,#fff 0 2px,'+css('--color-accent')+' 2px 5px)' : css(g==='g1'?'--color-accent-700':g==='g3'?'--color-accent':'--color-accent-300')) : css('--color-neutral-200');
+    r.innerHTML='<span style="width:86px;color:var(--color-neutral-600);flex:none">'+n+'</span><span style="flex:1;height:12px;background:var(--color-neutral-100);border:1px solid var(--color-neutral-200);position:relative"><i style="position:absolute;inset:0;width:'+(v/53.4*100)+'%;background:'+fill+'"></i></span><b style="width:40px;text-align:right;font-family:var(--font-heading)">'+v.toFixed(1)+'%</b>';
+    bx.appendChild(r); });
+}
+main();
+</script>
+</body>
+</html>

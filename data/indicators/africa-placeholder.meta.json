@@ -1,0 +1,20 @@
+{
+  "id": "africa-placeholder",
+  "label": "Africa — placeholder indicators",
+  "scopeLabel": "Africa",
+  "referenceYear": 2025,
+  "placeholder": true,
+  "units": {
+    "pop": "millions of people",
+    "gdp": "billions of current US$ (nominal)",
+    "life": "years at birth",
+    "area": "thousand km²",
+    "lakes": "count of major freshwater lakes (curated)",
+    "growth": "% per year"
+  },
+  "sources": [
+    "Modeled on World Bank Open Data (population, GDP, life expectancy, land area, population growth)",
+    "Lake counts modeled on the Global Lakes & Wetlands Database (GLWD)"
+  ],
+  "disclaimer": "Placeholder figures modeled on World Bank Open Data (population, GDP nominal, life expectancy, land area, population growth) and the Global Lakes & Wetlands Database (freshwater lake counts). Reference year 2025 — illustrative only, not refreshed from live sources; verify before citing."
+}

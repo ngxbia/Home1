@@ -1,0 +1,35 @@
+/* App-level styles. Take every color, font and spacing from the Industry tokens in industry.css. */
+
+html, body, #root { height: 100%; }
+body { overflow: hidden; }
+
+.shell { display: flex; flex-direction: column; height: 100%; }
+
+.mk-nav {
+  display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 18px; flex: none;
+  border-bottom: 1px solid var(--color-neutral-300); background: #fff;
+}
+.mk-brand { font-family: var(--font-heading); font-weight: 600; font-size: 17px; letter-spacing: .12em; text-transform: uppercase; }
+.mk-brand em { font-style: normal; color: var(--color-accent-700); }
+.mk-crumb { font-family: var(--font-heading); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-neutral-600); }
+
+.swb { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--color-neutral-500); vertical-align: -2px; background-size: 6px 6px; }
+
+.foot {
+  flex: none; display: flex; align-items: baseline; gap: 10px; padding: 6px 18px;
+  border-top: 1px solid var(--color-neutral-300); background: #fff;
+  font-size: 11px; color: var(--color-neutral-600); line-height: 1.5;
+}
+.foot b { font-family: var(--font-heading); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-neutral-500); flex: none; }
+
+/* Milestone 0 smoke screen — delete with App.tsx's placeholder content in Milestone 1. */
+.m0 { flex: 1; overflow: auto; padding: 32px; display: flex; flex-direction: column; gap: 28px; }
+.m0 .card { max-width: 720px; padding: 20px 24px; }
+.m0 code { font-size: 13px; color: var(--color-accent-800); }
+.m0-table-wrap { overflow-x: auto; }
+.m0-table { font-size: 13px; border-collapse: collapse; min-width: 900px; }
+.m0-table th, .m0-table td { padding: 8px 12px; text-align: right; vertical-align: top; }
+.m0-table th:first-child, .m0-table td:first-child { text-align: left; white-space: nowrap; }
+.m0-table th small, .m0-table td small { display: block; font-size: 10.5px; font-weight: 400; color: var(--color-neutral-600); }
+.m0-table th small { letter-spacing: .06em; }
+.m0-table td b { font-family: var(--font-heading); font-size: 14px; font-weight: 600; }

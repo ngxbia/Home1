@@ -1,0 +1,45 @@
+# ATLAS/BENCH
+
+A map editor where every legend entry is also an analysis group. Colour a set of territories, name the group, and the legend tells you what that grouping adds up to: combined population, GDP, population-weighted life expectancy, land area, lakes, growth. Compare groups side by side, export the numbers.
+
+This repository turns the Claude Design prototype into a real web app, built step by step with Claude Code.
+
+**Status:** Milestone 0 complete. The statistics engine, data files and app scaffold are in place and tested; the full map editor is Milestone 1. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## Building it with Claude Code
+
+1. Put this folder in a GitHub repository (or open it locally with Claude Code in your terminal, desktop app or IDE).
+2. Start Claude Code in the folder. It reads [`CLAUDE.md`](CLAUDE.md) automatically.
+3. Type **`/next-milestone`**. Claude picks up the first unfinished milestone, plans it, builds it, runs the checks and ticks it off. It will stop and ask you when a milestone needs a decision only you can make (marked ❓ in the roadmap).
+4. Type **`/preflight`** any time to run the full check.
+
+A good first session: `/next-milestone` (finishes M0: install, confirm tests, run the app), then `/next-milestone` again for M1.
+
+## Running it yourself
+
+Requires Node.js 22.12 or newer.
+
+```bash
+npm install
+npm run dev      # open the printed localhost URL
+npm run check    # typecheck + tests
+```
+
+## What's where
+
+| Path | What |
+|---|---|
+| `CLAUDE.md` | Instructions Claude Code follows in this repo |
+| `docs/BRIEF.md` | The original project brief |
+| `docs/PRD.md` | What the app must do, interaction by interaction |
+| `docs/ARCHITECTURE.md` | How the code is organised |
+| `docs/DATA.md` | Data sources, units, the real-data pipeline, disputed-territory notes |
+| `docs/ROADMAP.md` | Milestones, open decisions, decisions log |
+| `docs/reference/prototype.html` | The working prototype (open in a browser; needs internet for map data) |
+| `docs/reference/layout-options.html` | Layout alternatives explored during design |
+| `data/` | Territories and indicator files (placeholder figures for now) |
+| `src/domain/` | The statistics engine (pure TypeScript, unit-tested) |
+
+## Data notice
+
+The bundled figures are **placeholders** modelled on World Bank Open Data and the Global Lakes & Wetlands Database. They're illustrative only; don't cite them. Milestone 3 replaces them with real World Bank data.

@@ -1,0 +1,87 @@
+# Product requirements
+
+What the app must do, written from the working prototype (`reference/prototype.html`). Where this document and the prototype disagree on *behaviour*, this document wins (it records fixes); on *look*, the prototype wins.
+
+## Users and jobs
+
+Analysts, students, journalists, policy and advisory teams who want to **sketch a grouping of territories and immediately see what that grouping adds up to**, then share a clean map and the numbers behind it. Example: "If we treat the Sahel belt as one bloc, how many people, how much GDP, what life expectancy?"
+
+## Screen layout (desktop first)
+
+| Area | Contents |
+|---|---|
+| Top bar | Brand `ATLAS/BENCH`, breadcrumb (scope · depth), "Placeholder data" tag when the dataset is a placeholder |
+| Left tool column (300px, collapsible to a 36px rail labelled "Tools") | **Map** picker (Africa — Countries; other depths shown as out of scope) · **Paint** (active group indicator, fill swatches, pattern solid/stripes/dots) · **Data categories** (checkbox + aggregation select per category) · **Map text** (title, caption) |
+| Map (fills the rest) | Graticule grid background, territories, floating **title block** (top-left), **toolbar** (top-right), **legend** (bottom-left), **zoom controls** (bottom-right), floating **analysis panel** (right) |
+| Footer | "Sources" + dataset disclaimer |
+
+## Interactions
+
+### Map
+- Hover a territory → tooltip: name, population, GDP, group name if assigned.
+- **Paint mode** (default): click assigns the territory to the active group; clicking a member of the active group unassigns it. If there is no active group, one is created first. A territory belongs to at most one group.
+- **Erase mode:** click unassigns.
+- **Inspect mode:** click opens the territory breakdown in the analysis panel.
+- Right-click → context menu: header (name · group or "unassigned"), *Country breakdown*, *Assign to {active group}* (if not already in it), *Start painting with this fill* (makes its group active), *Remove from {group}*.
+- Zoom 1×–8× with wheel/drag and the +, −, reset buttons. Active group's territories get a darker, thicker outline and render on top.
+- Cursor reflects mode (crosshair / pointer / not-allowed).
+
+### Legend
+- One row per group, in legend order: drag handle, swatch (fill/pattern), name, member count, **headline stat** value.
+- Click a row → it becomes the active paint group and the analysis panel shows it.
+- Double-click the name → inline rename (Enter commits, Escape cancels, blur commits; empty names are ignored).
+- Drag rows to reorder.
+- "New group" button.
+- **Headline stat** select: any enabled category; drives the value shown on each row.
+- Caption shown under the legend.
+
+### Paint panel
+- Swatch click recolours the active group (creating one if none). Palette = Industry accent ramp + muted OKLCH hues + greys (`SWATCHES` in `src/domain/project.ts`).
+- Pattern: solid, stripes (45°), dots. Patterns use the group colour on white.
+
+### Data categories
+- Toggle each category on/off; disabled categories disappear from legend headline options, the analysis panel, compare mode and CSV.
+- Aggregation select per category, **limited to the category's allowed aggregations** (intensive data cannot be summed). If the headline category is switched off, the headline moves to the first enabled category.
+
+### Analysis panel (floating, toggle from the toolbar, closable)
+Three views with a back button:
+1. **Overview:** "Analysis · N groups"; benchmark toggle (vs Africa / vs World / Both); each group with swatch, name, member count, headline value (click → group view); count of unassigned territories; "Compare all groups" button.
+2. **Group view:** editable name; benchmark toggle; a two-column grid of stat cards, one per enabled category: label + aggregation, value, comparison line (shares for sums of additive data; differences for means and intensive data), plus "max: Tanzania (22)" for lake sums; a **GDP per capita (Σ÷Σ)** card when population and GDP are both enabled; member chips (click → territory view); *Clear group*, *Delete group*.
+3. **Territory view:** name, group chip (click → group view); per category: rank (#n/N), value, comparisons vs group / scope / world; GDP per capita with rank; note that ranks are within the mapped territories.
+
+### Compare dialog
+- Bar charts per enabled category (bars in group fill), then a table: rows = category · aggregation, columns = groups + Africa + World; sum rows also show "% Afr · % Wld"; GDP per capita row; territory count row.
+- **Commentary** box: AI-generated when available (M4), otherwise the deterministic `presetCommentary`; labelled accordingly; *Regenerate* button.
+- Disclaimer underneath.
+
+### Export dialog
+- Map as PNG, Map as SVG (M4), **Group statistics as CSV** (works from M1; `groupStatsCsv`).
+
+### Persistence
+- The project autosaves to localStorage and restores on load (through `normalizeProject`). Escape closes dialogs and menus.
+
+## Aggregations and comparisons (engine contract)
+
+Implemented and tested in `src/domain`. Summary:
+
+| Kind | Categories | Allowed | Default | Comparison |
+|---|---|---|---|---|
+| additive | population, GDP, land area | sum, avg, range | sum | sum → share of scope/world; avg → difference vs per-country mean |
+| count | freshwater lakes | sum, avg, range | sum | as additive |
+| intensive | life expectancy, pop. growth | wavg, avg, range | wavg | difference vs scope/world |
+
+- Weighted means weight by population; members without a weight are skipped.
+- Ranges show min–max and which territories hold them.
+- Missing values are skipped; coverage is reported.
+- GDP per capita for any set = Σgdp ÷ Σpop × 1000 (US$).
+
+## Non-goals (for now)
+
+Mobile layout, real-time collaboration, user accounts, choropleth-by-value maps (groups are categorical), editing the underlying data in the app.
+
+## Quality bar
+
+- No console errors; no layout shift when panels open.
+- Keyboard: every control reachable; visible themed focus; Escape closes overlays.
+- Numbers on screen, in CSV, in compare mode and in commentary always come from the same domain functions.
+- Every place numbers appear carries the source/disclaimer.

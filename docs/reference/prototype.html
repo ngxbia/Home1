@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS/BENCH — working prototype</title>
+<link rel="stylesheet" href="industry.css">
+<script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+<style>
+  html,body{height:100%}
+  body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);font-size:13px;overflow:hidden}
+  a{color:var(--color-accent-700)} a:hover{color:var(--color-accent-900)}
+  .hd{font-family:var(--font-heading);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .app{display:flex;flex-direction:column;height:100vh}
+  .mk-nav{display:flex;align-items:center;gap:16px;height:52px;padding:0 18px;border-bottom:1px solid var(--color-neutral-300);background:#fff;flex:none}
+  .mk-brand{font-family:var(--font-heading);font-weight:600;font-size:17px;letter-spacing:.12em;text-transform:uppercase}
+  .mk-brand em{font-style:normal;color:var(--color-accent-700)}
+  .mk-crumb{font-family:var(--font-heading);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600)}
+  .main{display:flex;flex:1;min-height:0}
+  .sect{font-family:var(--font-heading);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--color-neutral-600);display:flex;align-items:center;gap:8px}
+  .sect::after{content:"";flex:1;height:1px;background:var(--color-neutral-300)}
+  .bp{position:relative;border:1px solid var(--color-neutral-400)}
+  .bp .corner{position:absolute;width:9px;height:9px}
+  .btn-sm{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-heading);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--color-neutral-400);background:transparent;color:var(--color-text);cursor:pointer}
+  .btn-sm:hover{background:var(--color-accent-100)}
+  .btn-sm.pri{background:var(--color-accent);border-color:var(--color-accent);color:#fff}
+  .btn-sm.pri:hover{background:var(--color-accent-600)}
+  .btn-sm.on{background:var(--color-accent-100);border-color:var(--color-accent)}
+  .btn-sm:disabled{opacity:.45;cursor:default}
+  .icb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--color-neutral-400);background:#fff;color:var(--color-text);cursor:pointer;padding:0}
+  .icb:hover{background:var(--color-accent-100)}
+  .icb.on{background:var(--color-accent-100);border-color:var(--color-accent);color:var(--color-accent-800)}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+  svg.lu{width:15px;height:15px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .swb{width:14px;height:14px;border:1px solid var(--color-neutral-500);flex:none}
+  .chip{display:inline-flex;align-items:baseline;gap:4px;font-size:11px;color:var(--color-neutral-700);background:var(--color-neutral-100);border:1px solid var(--color-neutral-200);padding:2px 6px;white-space:nowrap;cursor:pointer}
+  .chip:hover{border-color:var(--color-accent);background:var(--color-accent-100)}
+  .inp{border:1px solid var(--color-neutral-400);background:#fff;padding:7px 9px;font-family:var(--font-body);font-size:13px;color:var(--color-text);box-sizing:border-box}
+  .fld{display:flex;flex-direction:column;gap:5px}
+  .fld > label{font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-600)}
+  /* left panel */
+  .left{width:300px;border-right:1px solid var(--color-neutral-300);background:#fff;display:flex;flex-direction:column;flex:none;min-height:0;transition:width .15s}
+  .left .scroller{padding:16px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+  .left.closed{width:36px}
+  .left.closed .scroller,.left.closed .lp-head .hd{display:none}
+  .lp-head{display:flex;align-items:center;gap:8px;padding:10px 10px 0}
+  .left.closed .lp-head{flex-direction:column;padding:10px 0 0}
+  .rail-label{display:none;writing-mode:vertical-rl;font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--color-neutral-600);margin-top:10px}
+  .left.closed .rail-label{display:block}
+  .swatchrow{display:flex;gap:6px;flex-wrap:wrap}
+  .swatchrow .sw{width:20px;height:20px;border:1px solid var(--color-neutral-400);cursor:pointer}
+  .swatchrow .sw.sel{outline:2px solid var(--color-accent);outline-offset:2px}
+  .patrow{display:flex;gap:6px}
+  .patrow .pt{width:34px;height:22px;border:1px solid var(--color-neutral-400);background:#fff;cursor:pointer}
+  .patrow .pt.sel{outline:2px solid var(--color-accent);outline-offset:2px}
+  .ck{display:flex;align-items:center;gap:8px;font-size:13px}
+  .ck .box{width:14px;height:14px;border:1px solid var(--color-neutral-500);display:inline-flex;align-items:center;justify-content:center;flex:none;background:#fff;cursor:pointer}
+  .ck .box.on{background:var(--color-accent);border-color:var(--color-accent)}
+  .ck select{margin-left:auto;font-family:var(--font-heading);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--color-neutral-300);background:#fff;color:var(--color-neutral-700);padding:2px 4px}
+  /* map */
+  .mapwrap{position:relative;flex:1;min-width:0;background:
+    repeating-linear-gradient(0deg,transparent,transparent 39px,var(--color-neutral-200) 39px,var(--color-neutral-200) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,var(--color-neutral-200) 39px,var(--color-neutral-200) 40px),
+    var(--color-bg)}
+  #geo{width:100%;height:100%;display:block;cursor:crosshair}
+  #geo path.country{stroke:var(--color-neutral-500);stroke-width:.7;stroke-linejoin:round;transition:opacity .12s}
+  #geo path.country:hover{opacity:.82}
+  .ztools{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column}
+  .ztools .icb{width:32px;height:32px}
+  .ztools .icb + .icb{border-top:none}
+  .toolbar{position:absolute;top:14px;right:14px;display:flex;gap:8px;background:#fff;border:1px solid var(--color-neutral-300);padding:8px;box-shadow:var(--shadow-sm)}
+  .tb-sep{width:1px;background:var(--color-neutral-300)}
+  .titleblock{position:absolute;top:14px;left:14px;background:#fff;padding:10px 14px;max-width:340px}
+  .legend{position:absolute;left:14px;bottom:14px;background:#fff;padding:12px 14px;width:340px}
+  .legrow{display:flex;align-items:center;gap:8px;padding:3px 6px;margin:0 -6px;cursor:pointer;border:1px solid transparent}
+  .legrow:hover{background:var(--color-accent-100)}
+  .legrow.active{background:var(--color-accent-100);border-color:var(--color-accent-200)}
+  .legrow .lv{margin-left:auto;font-family:var(--font-heading);font-size:14px;font-weight:600}
+  /* analysis floating */
+  .analysis{position:absolute;top:74px;right:14px;bottom:14px;width:404px;background:#fff;border:1px solid var(--color-neutral-300);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;min-height:0}
+  .analysis.hidden{display:none}
+  .an-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--color-neutral-300);flex:none}
+  .an-body{padding:14px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-height:0}
+  .stat-lb{font-family:var(--font-heading);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-500)}
+  .stat-v{font-family:var(--font-heading);font-size:19px;font-weight:600;letter-spacing:.02em}
+  .stat-s{font-size:10.5px;color:var(--color-neutral-600)}
+  .grow{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--color-neutral-300);cursor:pointer}
+  .grow:hover{border-color:var(--color-accent);background:var(--color-accent-100)}
+  .seg3{display:flex;border:1px solid var(--color-neutral-400);width:max-content}
+  .seg3 button{font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;color:var(--color-neutral-600);background:none;border:none;cursor:pointer}
+  .seg3 button + button{border-left:1px solid var(--color-neutral-400)}
+  .seg3 button.on{background:var(--color-accent);color:#fff}
+  /* tooltip */
+  .ctx{position:absolute;z-index:40;background:#fff;border:1px solid var(--color-neutral-400);box-shadow:var(--shadow-md);min-width:200px;display:none;flex-direction:column;padding:4px 0}
+  .ctx.open{display:flex}
+  .ctx .ci{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:12.5px;background:none;border:none;text-align:left;cursor:pointer;color:var(--color-text);font-family:var(--font-body)}
+  .ctx .ci:hover{background:var(--color-accent-100)}
+  .ctx .ch{padding:6px 12px 5px;font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-500);border-bottom:1px solid var(--color-neutral-200);margin-bottom:3px}
+  .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--color-neutral-400);box-shadow:var(--shadow-sm);padding:6px 9px;font-size:12px;display:none;z-index:30}
+  .tip b{font-family:var(--font-heading);font-size:13px;letter-spacing:.04em}
+  /* dialogs */
+  .dlg-back{position:fixed;inset:0;background:rgba(29,31,32,.45);display:none;align-items:center;justify-content:center;z-index:50}
+  .dlg-back.open{display:flex}
+  .dlg{background:#fff;border:1px solid var(--color-neutral-400);box-shadow:var(--shadow-lg);max-width:min(1100px,92vw);max-height:86vh;display:flex;flex-direction:column}
+  .dlg-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--color-neutral-300)}
+  .dlg-body{padding:18px;overflow:auto}
+  table.cmp{border-collapse:collapse;font-size:12.5px;min-width:640px}
+  table.cmp th,table.cmp td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--color-neutral-200)}
+  table.cmp th{font-family:var(--font-heading);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600);border-bottom:1px solid var(--color-neutral-500)}
+  table.cmp td:first-child,table.cmp th:first-child{text-align:left}
+  table.cmp td b{font-family:var(--font-heading);font-size:13.5px;font-weight:600}
+  table.cmp td .stat-s{display:block}
+  .bench{border-left:1px solid var(--color-neutral-400)}
+  .foot{flex:none;display:flex;align-items:baseline;gap:10px;padding:6px 18px;border-top:1px solid var(--color-neutral-300);background:#fff;font-size:11px;color:var(--color-neutral-600);line-height:1.5}
+  .grip{cursor:grab}
+  .legrow.dragover{box-shadow:inset 0 2px 0 var(--color-accent)}
+  .legrow.dragging{opacity:.4}
+  .mini{border:1px solid var(--color-neutral-300);padding:10px 12px}
+  .mrow{display:flex;align-items:center;gap:8px;font-size:11px;margin-top:5px}
+  .mname{width:118px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-neutral-700)}
+  .mbar{flex:1;height:12px;background:var(--color-neutral-100);border:1px solid var(--color-neutral-200);position:relative}
+  .mbar i{position:absolute;top:0;bottom:0;left:0}
+  .mval{font-family:var(--font-heading);font-size:12px;width:92px;text-align:right;flex:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="mk-nav">
+    <span class="mk-brand">ATLAS<em>/BENCH</em></span>
+    <span class="mk-crumb">Africa · Countries</span>
+    <span class="mk-crumb" style="color:var(--color-accent-700);border:1px solid var(--color-accent-300);background:var(--color-accent-100);padding:2px 8px;font-size:10.5px">Prototype · placeholder data</span>
+    <span style="flex:1"></span>
+  </div>
+  <div class="main">
+    <!-- left panel -->
+    <div class="left" id="left">
+      <div class="lp-head">
+        <span class="hd" style="font-size:13px;flex:1">Tools</span>
+        <button class="icb" id="btn-left" title="Collapse tools" style="width:26px;height:26px"><svg class="lu" viewBox="0 0 24 24"><path d="M18 17l-5-5 5-5M11 17l-5-5 5-5"/></svg></button>
+        <span class="rail-label">Tools</span>
+      </div>
+      <div class="scroller">
+        <div class="fld">
+          <div class="sect">Map</div>
+          <div class="inp" style="display:flex;align-items:center;gap:8px;margin-top:6px;cursor:default"><svg class="lu" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/></svg>Africa — Countries<svg class="lu" style="margin-left:auto" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+          <div style="font-size:11px;color:var(--color-neutral-500)">Other depths (World, provinces) are out of scope for this prototype.</div>
+        </div>
+        <div class="fld">
+          <div class="sect">Paint</div>
+          <div id="paint-target" style="display:flex;align-items:center;gap:7px;font-size:12px;margin-top:6px"></div>
+          <div class="fld" style="margin-top:4px"><label>Fill</label><div class="swatchrow" id="swatches"></div></div>
+          <div class="fld"><label>Pattern</label><div class="patrow" id="patterns"></div></div>
+          <div style="font-size:11px;color:var(--color-neutral-500)">Click territories to assign them to the active group. Click again to unassign.</div>
+        </div>
+        <div class="fld">
+          <div class="sect">Data categories</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px" id="cats"></div>
+          <div style="font-size:11px;color:var(--color-neutral-500);margin-top:2px">Checked categories are computed per group and in compare mode.</div>
+        </div>
+        <div class="fld">
+          <div class="sect">Map text</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+            <div class="fld"><label>Title</label><input class="inp" id="in-title"></div>
+            <div class="fld"><label>Caption</label><input class="inp" id="in-caption"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- map -->
+    <div class="mapwrap" id="mapwrap">
+      <svg id="geo" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="titleblock bp" style="border-color:var(--color-neutral-400)">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="hd" id="tb-title" style="font-size:17px">African regional groupings</div>
+        <div id="tb-caption" style="font-size:11.5px;color:var(--color-neutral-600)">Draft · placeholder figures</div>
+      </div>
+      <div class="toolbar">
+        <button class="icb" data-mode="paint" title="Paint"><svg class="lu" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
+        <button class="icb" data-mode="erase" title="Erase"><svg class="lu" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
+        <button class="icb" data-mode="select" title="Inspect a country"><svg class="lu" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+        <span class="tb-sep"></span>
+        <button class="icb on" id="btn-analysis" title="Analysis panel"><svg class="lu" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/></svg></button>
+        <span class="tb-sep"></span>
+        <button class="btn-sm" id="btn-compare"><svg class="lu" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Compare</button>
+        <button class="btn-sm pri" id="btn-export"><svg class="lu" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Export</button>
+      </div>
+      <div class="ztools">
+        <button class="icb" id="z-in" title="Zoom in"><svg class="lu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="icb" id="z-out" title="Zoom out"><svg class="lu" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button class="icb" id="z-fit" title="Reset view"><svg class="lu" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+      </div>
+      <div class="legend bp" style="border-color:var(--color-neutral-400)" id="legend">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="sect" style="margin-bottom:8px">Legend</div>
+        <div id="legrows" style="display:flex;flex-direction:column;gap:2px;font-size:13px"></div>
+        <button class="btn-sm" id="btn-addgroup" style="margin-top:9px;width:100%;justify-content:center;font-size:11px;padding:6px"><svg class="lu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New group</button>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--color-neutral-300)">
+          <span style="font-family:var(--font-heading);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent-800);flex:none">Headline stat</span>
+          <select id="headline" style="flex:1;min-width:0;font-family:var(--font-heading);font-size:10.5px;text-transform:uppercase;border:1px solid var(--color-accent-300);background:var(--color-accent-100);color:var(--color-accent-800);padding:2px 4px"></select>
+        </div>
+        <div id="lg-caption" style="font-size:10.5px;color:var(--color-neutral-500);margin-top:9px;padding-top:7px;border-top:1px dashed var(--color-neutral-300)"></div>
+      </div>
+      <!-- floating analysis -->
+      <div class="analysis" id="analysis">
+        <div class="an-head" id="an-head"></div>
+        <div class="an-body" id="an-body"></div>
+      </div>
+      <div class="ctx" id="ctx"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+  <div class="foot"><b class="hd" style="font-size:10px;letter-spacing:.12em;color:var(--color-neutral-500);flex:none">Sources</b><span id="foot-txt"></span></div>
+</div>
+
+<!-- compare dialog -->
+<div class="dlg-back" id="dlg-compare">
+  <div class="dlg">
+    <div class="dlg-head"><span class="hd" style="font-size:16px;flex:1">Compare groups</span><button class="icb" data-close="dlg-compare"><svg class="lu" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="dlg-body" id="cmp-body"></div>
+  </div>
+</div>
+<!-- export dialog -->
+<div class="dlg-back" id="dlg-export">
+  <div class="dlg" style="width:420px">
+    <div class="dlg-head"><span class="hd" style="font-size:16px;flex:1">Export</span><button class="icb" data-close="dlg-export"><svg class="lu" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="dlg-body" style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn-sm" disabled style="justify-content:space-between">Map as PNG<span style="font-size:10px;color:var(--color-neutral-500)">Not in prototype</span></button>
+      <button class="btn-sm" disabled style="justify-content:space-between">Map as SVG<span style="font-size:10px;color:var(--color-neutral-500)">Not in prototype</span></button>
+      <button class="btn-sm" id="btn-csv" style="justify-content:space-between">Group statistics as CSV<span style="font-size:10px;color:var(--color-accent-700)">Works</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- placeholder dataset (approximate figures, for prototype only) ----------
+   pop = millions · gdp = $B nominal · life = years · area = thousand km² · lakes = major freshwater lakes (curated placeholder) */
+const DATA = {
+"Morocco":{pop:37.5,gdp:152,life:74.9,area:446.6,lakes:2},"Algeria":{pop:46.2,gdp:247,life:77.1,area:2381.7,lakes:3},
+"Tunisia":{pop:12.3,gdp:51,life:76.8,area:163.6,lakes:1},"Libya":{pop:6.9,gdp:45,life:72.5,area:1759.5,lakes:1},
+"Egypt":{pop:114.5,gdp:396,life:72.0,area:1002.5,lakes:4},"W. Sahara":{pop:0.6,gdp:1,life:70.5,area:266.0,lakes:0},
+"Mauritania":{pop:4.9,gdp:10,life:64.9,area:1030.7,lakes:1},"Mali":{pop:23.8,gdp:21,life:60.4,area:1240.2,lakes:4},
+"Niger":{pop:27.2,gdp:17,life:61.2,area:1267.0,lakes:1},"Chad":{pop:18.6,gdp:13,life:55.2,area:1284.0,lakes:9},
+"Sudan":{pop:49.4,gdp:30,life:65.6,area:1861.5,lakes:2},"Burkina Faso":{pop:23.5,gdp:21,life:60.1,area:274.2,lakes:3},
+"S. Sudan":{pop:11.9,gdp:5,life:57.7,area:619.7,lakes:3},"Senegal":{pop:18.5,gdp:31,life:68.7,area:196.7,lakes:3},
+"Gambia":{pop:2.8,gdp:2.4,life:63.4,area:11.3,lakes:0},"Guinea-Bissau":{pop:2.2,gdp:2.0,life:60.1,area:36.1,lakes:0},
+"Guinea":{pop:14.5,gdp:23,life:60.7,area:245.9,lakes:1},"Sierra Leone":{pop:8.8,gdp:4.1,life:61.0,area:71.7,lakes:2},
+"Liberia":{pop:5.5,gdp:4.4,life:61.7,area:111.4,lakes:2},"Côte d'Ivoire":{pop:29.3,gdp:79,life:59.9,area:322.5,lakes:3},
+"Ghana":{pop:34.4,gdp:76,life:64.9,area:238.5,lakes:2},"Togo":{pop:9.1,gdp:9.2,life:62.7,area:56.8,lakes:1},
+"Benin":{pop:14.1,gdp:20,life:61.2,area:114.8,lakes:1},"Nigeria":{pop:227.9,gdp:363,life:54.6,area:923.8,lakes:5},
+"Cameroon":{pop:28.6,gdp:49,life:63.7,area:475.4,lakes:6},"Central African Rep.":{pop:5.7,gdp:2.8,life:57.6,area:623.0,lakes:1},
+"Eq. Guinea":{pop:1.7,gdp:12,life:62.1,area:28.1,lakes:1},"Gabon":{pop:2.5,gdp:21,life:66.8,area:267.7,lakes:2},
+"Congo":{pop:6.1,gdp:15,life:65.6,area:342.0,lakes:2},"Dem. Rep. Congo":{pop:105.6,gdp:67,life:61.6,area:2344.9,lakes:12},
+"Uganda":{pop:48.6,gdp:53,life:64.4,area:241.6,lakes:8},"Kenya":{pop:55.1,gdp:108,life:63.6,area:580.4,lakes:9},
+"Tanzania":{pop:67.4,gdp:79,life:67.0,area:947.3,lakes:22},"Rwanda":{pop:14.1,gdp:14,life:67.8,area:26.3,lakes:5},
+"Burundi":{pop:13.2,gdp:3.1,life:62.7,area:27.8,lakes:2},"Ethiopia":{pop:126.5,gdp:156,life:66.6,area:1104.3,lakes:11},
+"Eritrea":{pop:3.5,gdp:2.6,life:67.5,area:117.6,lakes:1},"Djibouti":{pop:1.1,gdp:4.1,life:63.9,area:23.2,lakes:2},
+"Somalia":{pop:18.1,gdp:11,life:56.1,area:637.7,lakes:1},"Somaliland":{pop:5.7,gdp:2.5,life:57.0,area:176.1,lakes:0},
+"Angola":{pop:36.7,gdp:92,life:62.2,area:1246.7,lakes:3},"Zambia":{pop:20.6,gdp:28,life:62.5,area:752.6,lakes:5},
+"Malawi":{pop:21.1,gdp:13,life:63.9,area:118.5,lakes:3},"Mozambique":{pop:33.9,gdp:21,life:60.0,area:801.6,lakes:4},
+"Zimbabwe":{pop:16.7,gdp:32,life:60.4,area:390.8,lakes:2},"Botswana":{pop:2.7,gdp:20,life:66.1,area:581.7,lakes:1},
+"Namibia":{pop:2.6,gdp:13,life:64.4,area:824.3,lakes:1},"South Africa":{pop:62.0,gdp:401,life:65.3,area:1219.1,lakes:2},
+"Lesotho":{pop:2.3,gdp:2.4,life:57.4,area:30.4,lakes:1},"eSwatini":{pop:1.2,gdp:4.6,life:61.1,area:17.4,lakes:1},
+"Madagascar":{pop:30.3,gdp:16,life:65.4,area:587.0,lakes:4}};
+const NAMES = Object.keys(DATA);
+const GROWTH = {"Morocco":1.0,"Algeria":1.5,"Tunisia":0.8,"Libya":1.3,"Egypt":1.6,"W. Sahara":1.8,"Mauritania":2.4,"Mali":3.0,"Niger":3.7,"Chad":3.0,"Sudan":2.6,"Burkina Faso":2.6,"S. Sudan":1.5,"Senegal":2.5,"Gambia":2.7,"Guinea-Bissau":2.4,"Guinea":2.3,"Sierra Leone":2.1,"Liberia":2.4,"Côte d'Ivoire":2.5,"Ghana":1.9,"Togo":2.3,"Benin":2.7,"Nigeria":2.4,"Cameroon":2.6,"Central African Rep.":2.7,"Eq. Guinea":3.0,"Gabon":2.4,"Congo":2.5,"Dem. Rep. Congo":3.2,"Uganda":2.9,"Kenya":2.0,"Tanzania":2.9,"Rwanda":2.3,"Burundi":2.7,"Ethiopia":2.5,"Eritrea":1.8,"Djibouti":1.5,"Somalia":3.1,"Somaliland":2.9,"Angola":3.1,"Zambia":2.8,"Malawi":2.6,"Mozambique":2.8,"Zimbabwe":2.0,"Botswana":1.8,"Namibia":1.7,"South Africa":1.0,"Lesotho":0.8,"eSwatini":1.0,"Madagascar":2.4};
+for(const n of NAMES) DATA[n].growth = GROWTH[n] ?? 2.3;
+const WORLD = {pop:8100,gdp:109000,life:73.2,area:148940,lakes:1500,growth:0.9};
+const DISCLAIMER = "Placeholder figures modeled on World Bank Open Data (population, GDP nominal, life expectancy, land area, population growth) and the Global Lakes & Wetlands Database (freshwater lake counts). Reference year 2025 — illustrative only, not refreshed from live sources; verify before citing.";
+const CATS = {
+  pop:{label:"Population",agg:"sum",fmt:v=>v>=1000?(v/1000).toFixed(2)+"B":v.toFixed(1)+"M"},
+  growth:{label:"Pop. growth",agg:"wavg",fmt:v=>v.toFixed(1)+"%/yr"},
+  gdp:{label:"GDP",agg:"sum",fmt:v=>v>=1000?"$"+(v/1000).toFixed(2)+"T":"$"+Math.round(v)+"B"},
+  life:{label:"Life expectancy",agg:"wavg",fmt:v=>v.toFixed(1)+" yrs"},
+  area:{label:"Land area",agg:"sum",fmt:v=>v>=1000?(v/1000).toFixed(2)+"M km²":Math.round(v)+"k km²"},
+  lakes:{label:"Freshwater lakes",agg:"sum",fmt:v=>String(Math.round(v))}
+};
+const AGGS = {sum:"Sum",avg:"Average",wavg:"Pop-weighted avg",range:"Min–max"};
+const PALETTE_KEYS = ["--color-accent-200","--color-accent-300","--color-accent","--color-accent-600","--color-accent-700","--color-accent-800","--color-accent-900"];
+let PALETTE=null;
+function palette(){
+  if(PALETTE) return PALETTE;
+  PALETTE=[...PALETTE_KEYS.map(css)];
+  for(const l of [0.78,0.62,0.46]) for(const h of [255,215,175,135,85,45,315]) PALETTE.push(`oklch(${l} 0.055 ${h})`);
+  for(const l of [0.85,0.7,0.55,0.4,0.25]) PALETTE.push(`oklch(${l} 0.012 250)`);
+  return PALETTE;
+}
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+/* ---------- state ---------- */
+const DEFAULT = () => ({
+  groups:[
+    {id:"g1",name:"Maghreb",color:css("--color-accent-700"),pattern:"solid"},
+    {id:"g2",name:"Sahel Belt",color:css("--color-accent"),pattern:"stripes"},
+    {id:"g3",name:"East African Community",color:css("--color-accent"),pattern:"solid"},
+    {id:"g4",name:"Southern Cone",color:css("--color-accent-300"),pattern:"solid"}
+  ],
+  members:Object.assign({},
+    ...["Morocco","Algeria","Tunisia","Libya"].map(n=>({[n]:"g1"})),
+    ...["Mauritania","Mali","Niger","Chad","Sudan","Burkina Faso"].map(n=>({[n]:"g2"})),
+    ...["Kenya","Tanzania","Uganda","Rwanda","Burundi","S. Sudan","Dem. Rep. Congo"].map(n=>({[n]:"g3"})),
+    ...["South Africa","Namibia","Botswana","Zimbabwe","Mozambique","Lesotho","eSwatini"].map(n=>({[n]:"g4"}))),
+  cats:{pop:{on:true,agg:"sum"},growth:{on:true,agg:"wavg"},gdp:{on:true,agg:"sum"},life:{on:true,agg:"wavg"},area:{on:true,agg:"sum"},lakes:{on:true,agg:"sum"}},
+  headline:"pop", bench:"both", title:"African regional groupings", caption:"Groupings are illustrative, not political designations.",
+  activeGroup:"g2", mode:"paint", nextId:5,
+  view:{type:"groups"}, analysisOpen:true, leftOpen:true
+});
+let S;
+try{ const raw=localStorage.getItem("atlasbench-proto-v1"); S = raw? JSON.parse(raw) : DEFAULT(); }catch(e){ S = DEFAULT(); }
+{ const D=DEFAULT(); for(const k in D) if(S[k]===undefined) S[k]=D[k]; for(const k in D.cats) if(!S.cats[k]) S.cats[k]=D.cats[k]; }
+const persist = () => localStorage.setItem("atlasbench-proto-v1", JSON.stringify(S));
+
+/* ---------- aggregation ---------- */
+const groupNames = gid => NAMES.filter(n=>S.members[n]===gid);
+function agg(cat, names, how){
+  const vals = names.map(n=>DATA[n][cat]);
+  if(!vals.length) return null;
+  const sum = vals.reduce((a,b)=>a+b,0);
+  if(how==="sum") return sum;
+  if(how==="avg") return sum/vals.length;
+  if(how==="wavg"){ const w = names.map(n=>DATA[n].pop); const ws = w.reduce((a,b)=>a+b,0); return names.reduce((a,n,i)=>a+DATA[n][cat]*w[i],0)/ws; }
+  if(how==="range") return [Math.min(...vals), Math.max(...vals)];
+  return sum;
+}
+const AFR = {}; for(const c of Object.keys(CATS)) AFR[c] = agg(c, NAMES, "sum"); AFR.life = agg("life", NAMES, "wavg"); AFR.growth = agg("growth", NAMES, "wavg");
+const pct = x => (x*100).toFixed(x*100<0.5?2:1)+"%";
+const fmtAgg = (cat,v,how) => v==null ? "—" : (how==="range" ? CATS[cat].fmt(v[0])+" – "+CATS[cat].fmt(v[1]) : CATS[cat].fmt(v));
+function maxIn(cat,names){ if(!names.length) return null; let best=names[0]; for(const n of names) if(DATA[n][cat]>DATA[best][cat]) best=n; return best; }
+function rankOf(cat,name){ const sorted=[...NAMES].sort((a,b)=>DATA[b][cat]-DATA[a][cat]); return sorted.indexOf(name)+1; }
+function benchLine(cat, names, how){
+  const b=S.bench, parts=[];
+  if(how==="range"){ const mn=maxIn(cat,names), lo=names.reduce((a,n)=>DATA[n][cat]<DATA[a][cat]?n:a,names[0]); return lo? "low "+lo+" · high "+mn : ""; }
+  const v = agg(cat,names,how);
+  if(v==null) return "";
+  if(cat==="lakes"){
+    if(b!=="world") parts.push("Africa "+Math.round(AFR.lakes)+" total");
+    if(b!=="africa") parts.push("<b>World ~"+WORLD.lakes.toLocaleString()+" total</b>");
+    return parts.join(" · ");
+  }
+  const intensive = (cat==="life"||cat==="growth"||how==="avg"||how==="wavg");
+  if(intensive){
+    const aRef = agg(cat,NAMES,how), wRef = WORLD[cat];
+    if(b!=="world") parts.push((v-aRef>=0?"+":"−")+Math.abs(v-aRef).toFixed(1)+" vs Africa");
+    if(b!=="africa" && wRef!=null) parts.push("<b>"+(v-wRef>=0?"+":"−")+Math.abs(v-wRef).toFixed(1)+" vs World</b>");
+  } else {
+    if(b!=="world") parts.push(pct(v/AFR[cat])+" Africa");
+    if(b!=="africa") parts.push("<b>"+pct(v/WORLD[cat])+" World</b>");
+  }
+  return parts.join(" · ");
+}
+
+/* ---------- map ---------- */
+let paths, zoom, gZoom, svgSel;
+const AFRICA_SET = new Set(NAMES.concat(["Western Sahara","Swaziland"]));
+async function initMap(){
+  const topo = await (await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")).json();
+  const feats = topojson.feature(topo, topo.objects.countries).features.filter(f=>AFRICA_SET.has(f.properties.name));
+  feats.forEach(f=>{ if(f.properties.name==="Western Sahara") f.properties.name="W. Sahara"; if(f.properties.name==="Swaziland") f.properties.name="eSwatini"; });
+  svgSel = d3.select("#geo");
+  const proj = d3.geoMercator().fitExtent([[40,40],[1160,860]], {type:"FeatureCollection",features:feats});
+  const path = d3.geoPath(proj);
+  gZoom = svgSel.append("g");
+  gZoom.append("path").attr("d", path(d3.geoGraticule10())).attr("fill","none").attr("stroke",css("--color-accent-200")).attr("stroke-width",.6).attr("stroke-dasharray","2 3");
+  paths = gZoom.append("g").selectAll("path").data(feats).join("path")
+    .attr("class","country").attr("d", path)
+    .on("click",(e,d)=>onCountryClick(d.properties.name))
+    .on("contextmenu",(e,d)=>{ e.preventDefault(); hideTip(); openCtx(e,d.properties.name); })
+    .on("mousemove",(e,d)=>showTip(e,d.properties.name))
+    .on("mouseleave",hideTip);
+  svgSel.on("contextmenu",e=>e.preventDefault());
+  zoom = d3.zoom().scaleExtent([1,8]).on("zoom",e=>{ gZoom.attr("transform",e.transform); hideCtx(); });
+  svgSel.call(zoom);
+  $("z-in").onclick = ()=>svgSel.transition().duration(200).call(zoom.scaleBy,1.5);
+  $("z-out").onclick = ()=>svgSel.transition().duration(200).call(zoom.scaleBy,1/1.5);
+  $("z-fit").onclick = ()=>svgSel.transition().duration(300).call(zoom.transform,d3.zoomIdentity);
+  paintMap();
+}
+function ensurePattern(g){
+  let defs = svgSel.select("defs"); if(defs.empty()) defs = svgSel.insert("defs",":first-child");
+  const id = "pat-"+g.id; let p = defs.select("#"+id);
+  if(p.empty()){ p = defs.append("pattern").attr("id",id).attr("patternUnits","userSpaceOnUse"); }
+  p.selectAll("*").remove();
+  if(g.pattern==="stripes"){ p.attr("width",7).attr("height",7).attr("patternTransform","rotate(45)");
+    p.append("rect").attr("width",7).attr("height",7).attr("fill","#fff");
+    p.append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",7).attr("stroke",g.color).attr("stroke-width",3);
+  } else { p.attr("width",6).attr("height",6).attr("patternTransform",null);
+    p.append("rect").attr("width",6).attr("height",6).attr("fill","#fff");
+    p.append("circle").attr("cx",3).attr("cy",3).attr("r",1.4).attr("fill",g.color);
+  }
+  return "url(#"+id+")";
+}
+function fillOf(g){ return g.pattern==="solid" ? g.color : ensurePattern(g); }
+function paintMap(){
+  if(!paths) return;
+  paths.attr("fill", d=>{ const gid=S.members[d.properties.name]; const g=S.groups.find(x=>x.id===gid); return g? fillOf(g) : "#fff"; })
+       .attr("stroke", d=>S.members[d.properties.name]===S.activeGroup? css("--color-accent-900") : css("--color-neutral-500"))
+       .attr("stroke-width", d=>S.members[d.properties.name]===S.activeGroup? 1.4 : .7);
+  paths.filter(d=>S.members[d.properties.name]===S.activeGroup).raise();
+}
+function swatchCSS(g){
+  if(g.pattern==="stripes") return "repeating-linear-gradient(45deg,#fff 0 2px,"+g.color+" 2px 5px)";
+  if(g.pattern==="dots") return "radial-gradient("+g.color+" 1.2px, #fff 1.3px)";
+  return g.color;
+}
+
+/* ---------- interactions ---------- */
+function onCountryClick(name){
+  if(S.mode==="select"){ S.view={type:"country",country:name}; S.analysisOpen=true; renderAll(); return; }
+  if(S.mode==="erase"){ delete S.members[name]; renderAll(); return; }
+  if(!S.activeGroup){ addGroup(); }
+  if(S.members[name]===S.activeGroup) delete S.members[name]; else S.members[name]=S.activeGroup;
+  renderAll();
+}
+function addGroup(color){
+  const g={id:"g"+S.nextId++, name:"Group "+(S.groups.length+1), color:color||css("--color-accent"), pattern:"solid"};
+  S.groups.push(g); S.activeGroup=g.id; S.mode="paint"; S.view={type:"group",gid:g.id};
+  return g;
+}
+function showTip(e,name){
+  const t=$("tip"), r=$("mapwrap").getBoundingClientRect();
+  const gid=S.members[name]; const g=S.groups.find(x=>x.id===gid);
+  t.innerHTML="<b>"+esc(name)+"</b><br>"+CATS.pop.fmt(DATA[name].pop)+" · "+CATS.gdp.fmt(DATA[name].gdp)+(g?"<br><span style='color:var(--color-neutral-500)'>"+esc(g.name)+"</span>":"");
+  t.style.display="block"; t.style.left=(e.clientX-r.left+14)+"px"; t.style.top=(e.clientY-r.top+10)+"px";
+}
+function hideTip(){ $("tip").style.display="none"; }
+function openCtx(e,name){
+  const c=$("ctx"), r=$("mapwrap").getBoundingClientRect();
+  const gid=S.members[name], g=S.groups.find(x=>x.id===gid), act=S.groups.find(x=>x.id===S.activeGroup);
+  let items=`<div class="ch">${esc(name)}${g?" · "+esc(g.name):" · unassigned"}</div>`;
+  items+=`<button class="ci" data-a="inspect"><svg class="lu" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Country breakdown</button>`;
+  if(act&&gid!==S.activeGroup) items+=`<button class="ci" data-a="assign"><span class="swb" style="width:11px;height:11px;background:${swatchCSS(act)}"></span>Assign to ${esc(act.name)}</button>`;
+  if(g) items+=`<button class="ci" data-a="usefill"><svg class="lu" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>Start painting with this fill</button>`;
+  if(g) items+=`<button class="ci" data-a="remove"><svg class="lu" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>Remove from ${esc(g.name)}</button>`;
+  c.innerHTML=items;
+  c.querySelectorAll(".ci").forEach(b=>b.onclick=ev=>{
+    ev.stopPropagation(); const a=b.dataset.a; hideCtx();
+    if(a==="inspect"){ S.view={type:"country",country:name}; S.analysisOpen=true; }
+    if(a==="assign") S.members[name]=S.activeGroup;
+    if(a==="usefill"){ S.activeGroup=gid; S.mode="paint"; }
+    if(a==="remove") delete S.members[name];
+    renderAll();
+  });
+  c.classList.add("open");
+  const x=Math.max(6,Math.min(e.clientX-r.left, r.width-216)), y=Math.max(6,Math.min(e.clientY-r.top, r.height-c.offsetHeight-10));
+  c.style.left=x+"px"; c.style.top=y+"px";
+}
+function hideCtx(){ $("ctx").classList.remove("open"); }
+document.addEventListener("click",()=>hideCtx());
+
+/* ---------- renderers ---------- */
+function renderLegend(){
+  const rows=$("legrows");
+  rows.innerHTML = S.groups.map(g=>{
+    const names=groupNames(g.id); const hv=agg(S.headline,names,S.cats[S.headline]?.agg||CATS[S.headline].agg);
+    return `<div class="legrow ${g.id===S.activeGroup?"active":""}" data-gid="${g.id}" draggable="true" title="Drag to reorder · double-click name to rename">
+      <svg class="lu grip" viewBox="0 0 24 24" style="width:11px;height:11px;color:var(--color-neutral-400)"><circle cx="9" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="19" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="19" r="1" fill="currentColor" stroke="none"/></svg>
+      <span class="swb" style="background:${swatchCSS(g)}"></span><span class="nm" title="Double-click to rename" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.name)}</span>
+      <span style="font-size:10.5px;color:var(--color-neutral-500)">${names.length}</span>
+      <span class="lv">${hv==null?"—":fmtAgg(S.headline,hv,"x")}</span></div>`;
+  }).join("");
+  rows.querySelectorAll(".legrow").forEach(el=>el.onclick=()=>{ S.activeGroup=el.dataset.gid; S.view={type:"group",gid:el.dataset.gid}; S.analysisOpen=true; renderAll(); });
+  rows.querySelectorAll(".legrow .nm").forEach(el=>el.ondblclick=e=>{
+    e.stopPropagation(); const row=el.closest(".legrow"), g=S.groups.find(x=>x.id===row.dataset.gid);
+    const inp=document.createElement("input"); inp.className="inp"; inp.value=g.name;
+    inp.style.cssText="flex:1;min-width:0;padding:2px 6px;font-size:12.5px";
+    inp.onclick=ev=>ev.stopPropagation();
+    const commit=()=>{ g.name=inp.value.trim()||g.name; renderAll(); };
+    inp.onblur=commit; inp.onkeydown=ev=>{ if(ev.key==="Enter") inp.blur(); if(ev.key==="Escape"){ inp.onblur=null; renderAll(); } };
+    el.replaceWith(inp); inp.focus(); inp.select();
+  });
+  let dragGid=null;
+  rows.querySelectorAll(".legrow").forEach(el=>{
+    el.addEventListener("dragstart",e=>{ if(e.target.tagName==="INPUT"){e.preventDefault();return;} dragGid=el.dataset.gid; el.classList.add("dragging"); e.dataTransfer.effectAllowed="move"; });
+    el.addEventListener("dragover",e=>{ e.preventDefault(); if(el.dataset.gid!==dragGid) el.classList.add("dragover"); });
+    el.addEventListener("dragleave",()=>el.classList.remove("dragover"));
+    el.addEventListener("drop",e=>{ e.preventDefault();
+      const from=S.groups.findIndex(g=>g.id===dragGid), to=S.groups.findIndex(g=>g.id===el.dataset.gid);
+      if(from>-1&&to>-1&&from!==to){ const [m]=S.groups.splice(from,1); S.groups.splice(to,0,m); renderAll(); } });
+    el.addEventListener("dragend",()=>{ dragGid=null; rows.querySelectorAll(".dragover,.dragging").forEach(x=>x.classList.remove("dragover","dragging")); });
+  });
+  const hs=$("headline");
+  hs.innerHTML = Object.entries(CATS).filter(([k])=>S.cats[k].on).map(([k,c])=>`<option value="${k}" ${k===S.headline?"selected":""}>${c.label}</option>`).join("");
+  $("lg-caption").textContent = S.caption; $("lg-caption").style.display = S.caption? "block":"none";
+}
+function statCell(cat, names){
+  const how=S.cats[cat].agg, v=agg(cat,names,how);
+  let extra="";
+  if(cat==="lakes"&&how==="sum"&&names.length){ const m=maxIn("lakes",names); extra=" · max: "+m+" ("+DATA[m].lakes+")"; }
+  return `<div><div class="stat-lb">${CATS[cat].label} · ${AGGS[how]}</div><div class="stat-v">${fmtAgg(cat,v,how)}</div><div class="stat-s">${benchLine(cat,names,how)}${extra}</div></div>`;
+}
+function gdpCapCell(names){
+  if(!S.cats.pop.on||!S.cats.gdp.on||!names.length) return "";
+  const v=agg("gdp",names,"sum")/agg("pop",names,"sum")*1000;
+  const afr=AFR.gdp/AFR.pop*1000, wld=WORLD.gdp/WORLD.pop*1000, b=S.bench, parts=[];
+  if(b!=="world") parts.push("Africa $"+Math.round(afr).toLocaleString());
+  if(b!=="africa") parts.push("<b>World $"+Math.round(wld).toLocaleString()+"</b>");
+  return `<div><div class="stat-lb">GDP per capita · Σ÷Σ</div><div class="stat-v">$${Math.round(v).toLocaleString()}</div><div class="stat-s">${parts.join(" · ")}</div></div>`;
+}
+function segHTML(){ return `<div class="seg3" id="seg-bench">${["africa","world","both"].map(b=>`<button data-b="${b}" class="${S.bench===b?"on":""}">${b==="africa"?"vs Africa":b==="world"?"vs World":"Both"}</button>`).join("")}</div>`; }
+function wireSeg(){ const s=$("seg-bench"); if(s) s.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.bench=b.dataset.b; renderAll();}); }
+function renderAnalysis(){
+  const panel=$("analysis"); panel.classList.toggle("hidden",!S.analysisOpen);
+  $("btn-analysis").classList.toggle("on",S.analysisOpen);
+  if(!S.analysisOpen) return;
+  const head=$("an-head"), body=$("an-body");
+  const enabled=Object.keys(CATS).filter(k=>S.cats[k].on);
+  const closeBtn=`<button class="icb" id="an-close" title="Hide analysis" style="width:26px;height:26px;margin-left:auto"><svg class="lu" viewBox="0 0 24 24"><path d="M6 17l5-5-5-5M13 17l5-5-5-5"/></svg></button>`;
+  if(S.view.type==="group"){
+    const g=S.groups.find(x=>x.id===S.view.gid);
+    if(!g){ S.view={type:"groups"}; return renderAnalysis(); }
+    const names=groupNames(g.id);
+    head.innerHTML=`<button class="icb" id="an-back" style="width:26px;height:26px"><svg class="lu" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <span class="swb" style="background:${swatchCSS(g)}"></span><input class="inp" id="an-rename" style="flex:1;min-width:0;font-weight:600;font-family:var(--font-heading);font-size:15px;text-transform:none;letter-spacing:.06em;padding:4px 8px" value="${esc(g.name)}">${closeBtn}`;
+    body.innerHTML=`${segHTML()}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 14px">${enabled.map(c=>statCell(c,names)).join("")}${gdpCapCell(names)}</div>
+      <div><div class="sect" style="margin-bottom:8px">Members · ${names.length}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px">${names.map(n=>`<span class="chip" data-c="${esc(n)}">${esc(n)}</span>`).join("")||'<span style="font-size:12px;color:var(--color-neutral-500)">None yet — click countries on the map to add them.</span>'}</div>
+        <div style="font-size:10.5px;color:var(--color-neutral-500);margin-top:7px">Click a member for its country breakdown.</div></div>
+      <div style="display:flex;gap:8px"><button class="btn-sm" id="an-clear">Clear group</button><button class="btn-sm" id="an-delete">Delete group</button></div>`;
+    $("an-back").onclick=()=>{S.view={type:"groups"};renderAll();};
+    $("an-rename").onchange=e=>{g.name=e.target.value||g.name;renderAll();};
+    $("an-clear").onclick=()=>{names.forEach(n=>delete S.members[n]);renderAll();};
+    $("an-delete").onclick=()=>{S.groups=S.groups.filter(x=>x.id!==g.id);names.forEach(n=>delete S.members[n]);if(S.activeGroup===g.id)S.activeGroup=S.groups[0]?.id||null;S.view={type:"groups"};renderAll();};
+    body.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{S.view={type:"country",country:ch.dataset.c,from:g.id};renderAll();});
+  } else if(S.view.type==="country"){
+    const n=S.view.country, gid=S.members[n], g=S.groups.find(x=>x.id===gid), gnames=g?groupNames(g.id):[];
+    head.innerHTML=`<button class="icb" id="an-back" style="width:26px;height:26px"><svg class="lu" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <b class="hd" style="font-size:16px;flex:1">${esc(n)}</b>${g?`<span class="chip" id="an-gchip"><span class="swb" style="width:9px;height:9px;background:${swatchCSS(g)}"></span>${esc(g.name)}</span>`:`<span style="font-size:11px;color:var(--color-neutral-500)">Unassigned</span>`}${closeBtn}`;
+    const cell=c=>{
+      const v=DATA[n][c], parts=[], b=S.bench;
+      if(c==="life"){ if(g) parts.push((v-agg("life",gnames,"wavg")>=0?"+":"−")+Math.abs(v-agg("life",gnames,"wavg")).toFixed(1)+" vs group");
+        if(b!=="world") parts.push((v-AFR.life>=0?"+":"−")+Math.abs(v-AFR.life).toFixed(1)+" vs Africa");
+        if(b!=="africa") parts.push("<b>"+(v-WORLD.life>=0?"+":"−")+Math.abs(v-WORLD.life).toFixed(1)+" vs World</b>");
+      } else { if(g) parts.push(pct(v/agg(c,gnames,"sum"))+" of group");
+        if(b!=="world") parts.push(pct(v/AFR[c])+" Africa");
+        if(b!=="africa") parts.push("<b>"+pct(v/WORLD[c])+" World</b>"); }
+      return `<div><div class="stat-lb">${CATS[c].label} <span style="color:var(--color-accent-700)">#${rankOf(c,n)}/${NAMES.length}</span></div><div class="stat-v">${CATS[c].fmt(v)}</div><div class="stat-s">${parts.join(" · ")}</div></div>`;
+    };
+    body.innerHTML=`${segHTML()}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 14px">${enabled.map(cell).join("")}
+      ${S.cats.pop.on&&S.cats.gdp.on?`<div><div class="stat-lb">GDP per capita <span style="color:var(--color-accent-700)">#${[...NAMES].sort((a,b)=>DATA[b].gdp/DATA[b].pop-DATA[a].gdp/DATA[a].pop).indexOf(n)+1}/${NAMES.length}</span></div><div class="stat-v">$${Math.round(DATA[n].gdp/DATA[n].pop*1000).toLocaleString()}</div><div class="stat-s">Africa $${Math.round(AFR.gdp/AFR.pop*1000).toLocaleString()} · <b>World $${Math.round(WORLD.gdp/WORLD.pop*1000).toLocaleString()}</b></div></div>`:""}</div>
+      <div style="font-size:10.5px;color:var(--color-neutral-500)">Ranks are within the ${NAMES.length} mapped African territories. Placeholder data.</div>`;
+    $("an-back").onclick=()=>{S.view=S.view.from?{type:"group",gid:S.view.from}:{type:"groups"};renderAll();};
+    const gc=$("an-gchip"); if(gc) gc.onclick=()=>{S.view={type:"group",gid:gid};renderAll();};
+  } else {
+    head.innerHTML=`<span class="sect" style="flex:1">Analysis · ${S.groups.length} groups</span>${closeBtn}`;
+    const un=NAMES.filter(n=>!S.members[n]).length;
+    body.innerHTML=`${segHTML()}
+      <div style="display:flex;flex-direction:column;gap:6px">${S.groups.map(g=>{
+        const names=groupNames(g.id); const hv=agg(S.headline,names,S.cats[S.headline]?.agg||"sum");
+        return `<div class="grow" data-gid="${g.id}"><span class="swb" style="background:${swatchCSS(g)}"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">${esc(g.name)}</span><span style="font-size:10.5px;color:var(--color-neutral-500)">${names.length} countries</span><b style="font-family:var(--font-heading);font-size:14px">${hv==null?"—":fmtAgg(S.headline,hv,"x")}</b></div>`;
+      }).join("")}</div>
+      <div style="font-size:11.5px;color:var(--color-neutral-500)">${un} territories unassigned · click a group for its full breakdown, or use the inspect tool <svg class="lu" style="width:11px;height:11px;vertical-align:-1px" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> and click any country.</div>
+      <button class="btn-sm" id="an-compare" style="justify-content:center"><svg class="lu" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-8"/></svg>Compare all groups</button>`;
+    body.querySelectorAll(".grow").forEach(el=>el.onclick=()=>{S.view={type:"group",gid:el.dataset.gid};S.activeGroup=el.dataset.gid;renderAll();});
+    $("an-compare").onclick=openCompare;
+  }
+  $("an-close").onclick=()=>{S.analysisOpen=false;renderAll();};
+  wireSeg();
+}
+function renderPaint(){
+  const g=S.groups.find(x=>x.id===S.activeGroup);
+  $("paint-target").innerHTML = g? `Painting: <span class="swb" style="background:${swatchCSS(g)}"></span><b>${esc(g.name)}</b>` : `<span style="color:var(--color-neutral-500)">No active group — pick a fill or add one.</span>`;
+  const sw=$("swatches");
+  sw.innerHTML = palette().map(c=>`<div class="sw ${g&&g.color===c?"sel":""}" data-c="${c}" style="background:${c}"></div>`).join("");
+  sw.querySelectorAll(".sw").forEach(el=>el.onclick=()=>{ const gg=S.groups.find(x=>x.id===S.activeGroup)||addGroup(el.dataset.c); gg.color=el.dataset.c; renderAll(); });
+  const pr=$("patterns");
+  const opts=[["solid",g?g.color:css("--color-accent")],["stripes","repeating-linear-gradient(45deg,#fff 0 2px,"+(g?g.color:css("--color-accent"))+" 2px 5px)"],["dots","radial-gradient("+(g?g.color:css("--color-accent"))+" 1.2px, #fff 1.3px)"]];
+  pr.innerHTML = opts.map(([p,bg])=>`<div class="pt ${g&&g.pattern===p?"sel":""}" data-p="${p}" style="background:${bg}${p==="dots"?";background-size:6px 6px":""}" title="${p}"></div>`).join("");
+  pr.querySelectorAll(".pt").forEach(el=>el.onclick=()=>{ const gg=S.groups.find(x=>x.id===S.activeGroup)||addGroup(); gg.pattern=el.dataset.p; renderAll(); });
+}
+function renderCats(){
+  const box=$("cats");
+  box.innerHTML = Object.entries(CATS).map(([k,c])=>{
+    const st=S.cats[k];
+    return `<div class="ck"><span class="box ${st.on?"on":""}" data-k="${k}">${st.on?'<svg class="lu" style="width:10px;height:10px;stroke:#fff" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>':""}</span><span>${c.label}</span>
+      <select data-k="${k}" ${st.on?"":"disabled"}>${Object.entries(AGGS).map(([a,l])=>`<option value="${a}" ${st.agg===a?"selected":""}>${l}</option>`).join("")}</select></div>`;
+  }).join("");
+  box.querySelectorAll(".box").forEach(el=>el.onclick=()=>{ const k=el.dataset.k; S.cats[k].on=!S.cats[k].on; if(!S.cats[S.headline].on) S.headline=Object.keys(CATS).find(c=>S.cats[c].on)||"pop"; renderAll(); });
+  box.querySelectorAll("select").forEach(el=>el.onchange=()=>{ S.cats[el.dataset.k].agg=el.value; renderAll(); });
+}
+function renderChrome(){
+  $("tb-title").textContent=S.title||"Untitled map"; $("tb-caption").textContent=S.caption;
+  $("tb-caption").style.display=S.caption?"block":"none";
+  document.querySelectorAll(".toolbar [data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===S.mode));
+  $("geo").style.cursor = S.mode==="select"?"pointer":S.mode==="erase"?"not-allowed":"crosshair";
+  $("left").classList.toggle("closed",!S.leftOpen);
+  $("btn-left").innerHTML = S.leftOpen? '<svg class="lu" viewBox="0 0 24 24"><path d="M18 17l-5-5 5-5M11 17l-5-5 5-5"/></svg>' : '<svg class="lu" viewBox="0 0 24 24"><path d="M6 17l5-5-5-5M13 17l5-5-5-5"/></svg>';
+}
+function renderAll(){ renderChrome(); renderPaint(); renderCats(); renderLegend(); renderAnalysis(); paintMap(); persist(); }
+
+/* ---------- compare + export ---------- */
+function chartHTML(cat){
+  const how=S.cats[cat].agg; if(how==="range") return "";
+  const vals=S.groups.map(g=>({g, v:agg(cat,groupNames(g.id),how)}));
+  const mx=Math.max(...vals.map(x=>x.v||0),1e-9);
+  return `<div class="mini"><div class="stat-lb" style="margin-bottom:2px">${CATS[cat].label} · ${AGGS[how]}</div>
+    ${vals.map(({g,v})=>`<div class="mrow"><span class="mname">${esc(g.name)}</span><span class="mbar"><i style="width:${v?Math.max(2,v/mx*100):0}%;background:${swatchCSS(g)}"></i></span><b class="mval">${v==null?"—":fmtAgg(cat,v,how)}</b></div>`).join("")}</div>`;
+}
+function presetCommentary(){
+  const gs=S.groups.map(g=>({g,ns:groupNames(g.id)})).filter(x=>x.ns.length);
+  if(!gs.length) return "No populated groups yet — assign countries to legend groups to generate commentary.";
+  const by=(c,how)=>[...gs].sort((a,b)=>(agg(c,b.ns,how)||0)-(agg(c,a.ns,how)||0));
+  const s=[];
+  const p=by("pop","sum")[0]; s.push(`${p.g.name} is the most populous grouping at ${CATS.pop.fmt(agg("pop",p.ns,"sum"))} (${pct(agg("pop",p.ns,"sum")/AFR.pop)} of Africa).`);
+  const e=by("gdp","sum"); s.push(`${e[0].g.name} leads on output with ${CATS.gdp.fmt(agg("gdp",e[0].ns,"sum"))}${e.length>1?`, roughly ${(agg("gdp",e[0].ns,"sum")/Math.max(agg("gdp",e[e.length-1].ns,"sum"),1e-9)).toFixed(1)}× ${e[e.length-1].g.name}`:""}.`);
+  const l=by("life","wavg"); if(l.length>1) s.push(`Population-weighted life expectancy spans ${CATS.life.fmt(agg("life",l[l.length-1].ns,"wavg"))} (${l[l.length-1].g.name}) to ${CATS.life.fmt(agg("life",l[0].ns,"wavg"))} (${l[0].g.name}), against a world average of ${CATS.life.fmt(WORLD.life)}.`);
+  const pcs=gs.map(x=>({n:x.g.name,v:agg("gdp",x.ns,"sum")/agg("pop",x.ns,"sum")*1000})).sort((a,b)=>b.v-a.v);
+  if(pcs.length>1) s.push(`GDP per capita runs from $${Math.round(pcs[pcs.length-1].v).toLocaleString()} (${pcs[pcs.length-1].n}) to $${Math.round(pcs[0].v).toLocaleString()} (${pcs[0].n}), all well below the world average of $${Math.round(WORLD.gdp/WORLD.pop*1000).toLocaleString()}.`);
+  return s.join(" ");
+}
+async function genCommentary(){
+  const box=$("cmp-ai"); if(!box) return;
+  const corners='<i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>';
+  const setTxt=(t,tag)=>{ box.innerHTML=corners+`<div style="white-space:pre-wrap">${esc(t)}</div><div style="font-family:var(--font-heading);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-500);margin-top:8px">${tag}</div>`; };
+  if(!(window.claude&&window.claude.complete)){ setTxt(presetCommentary(),"Preset commentary · AI unavailable in this view"); return; }
+  box.innerHTML=corners+'<span style="color:var(--color-neutral-500)">Generating AI commentary…</span>';
+  try{
+    const summary=S.groups.map(g=>{ const ns=groupNames(g.id); const st={group:g.name,countries:ns};
+      for(const c of Object.keys(CATS).filter(k=>S.cats[k].on)){ const v=agg(c,ns,S.cats[c].agg); st[CATS[c].label+" ("+AGGS[S.cats[c].agg]+")"]=v==null?null:(Array.isArray(v)?v[0]+"–"+v[1]:Math.round(v*100)/100); }
+      return st; });
+    const t=await window.claude.complete(`You are a concise data analyst. Compare these groupings of African countries. Units: population in millions, GDP in $B nominal, life expectancy in years, land area in thousand km², lakes = count of major freshwater lakes. Write 4–6 plain sentences of comparative commentary (no headers, no lists, no markdown), analytic and cautious in tone. Note contrasts in scale, prosperity and longevity. End by noting the figures are placeholders. Data: ${JSON.stringify(summary)}. Context totals: Africa pop ${Math.round(AFR.pop)}M, GDP $${Math.round(AFR.gdp)}B, life ${AFR.life.toFixed(1)}; World pop 8100M, GDP $109000B, life 73.2.`);
+    setTxt(t.trim(),"AI-generated · verify before use");
+  }catch(err){ setTxt(presetCommentary(),"Preset commentary · AI call failed"); }
+}
+function openCompare(){
+  const enabled=Object.keys(CATS).filter(k=>S.cats[k].on);
+  const cols=S.groups;
+  let html=`<table class="cmp"><thead><tr><th>Category · aggregation</th>${cols.map(g=>`<th><span class="swb" style="display:inline-block;vertical-align:-2px;background:${swatchCSS(g)}"></span> ${esc(g.name)}</th>`).join("")}<th class="bench">Africa</th><th class="bench">World</th></tr></thead><tbody>`;
+  for(const c of enabled){
+    const how=S.cats[c].agg;
+    html+=`<tr><td>${CATS[c].label} · ${AGGS[how]}</td>${cols.map(g=>{
+      const names=groupNames(g.id), v=agg(c,names,how);
+      let sub=""; if(v!=null&&how==="sum"&&c!=="lakes") sub=`<span class="stat-s">${pct(v/AFR[c])} Afr · ${pct(v/WORLD[c])} Wld</span>`;
+      return `<td><b>${fmtAgg(c,v,how)}</b>${sub}</td>`;
+    }).join("")}<td class="bench"><b>${fmtAgg(c, agg(c,NAMES,how), how)}</b></td><td class="bench"><b>${how==="range"?"—":(WORLD[c]!=null?CATS[c].fmt(WORLD[c]):"—")}</b></td></tr>`;
+  }
+  if(S.cats.pop.on&&S.cats.gdp.on){
+    html+=`<tr><td>GDP per capita · Σ÷Σ</td>${cols.map(g=>{const names=groupNames(g.id);if(!names.length)return"<td><b>—</b></td>";const v=agg("gdp",names,"sum")/agg("pop",names,"sum")*1000;return`<td><b>$${Math.round(v).toLocaleString()}</b></td>`;}).join("")}<td class="bench"><b>$${Math.round(AFR.gdp/AFR.pop*1000).toLocaleString()}</b></td><td class="bench"><b>$${Math.round(WORLD.gdp/WORLD.pop*1000).toLocaleString()}</b></td></tr>`;
+  }
+  html+=`<tr><td>Countries</td>${cols.map(g=>`<td><b>${groupNames(g.id).length}</b></td>`).join("")}<td class="bench"><b>${NAMES.length}</b></td><td class="bench"><b>196</b></td></tr></tbody></table>`;
+  const charts=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">${enabled.filter(c=>S.cats[c].agg!=="range").map(chartHTML).join("")}</div>`;
+  const comm=`<div style="margin-top:16px"><div class="sect" style="margin-bottom:8px">Commentary<button class="btn-sm" id="cmp-regen" style="flex:none;font-size:10px;padding:4px 8px">Regenerate</button></div><div class="bp" id="cmp-ai" style="padding:12px 14px;font-size:13px;line-height:1.65"></div></div>`;
+  const disc=`<div style="font-size:11px;color:var(--color-neutral-500);margin-top:14px;max-width:780px">World benchmarks are fixed reference totals; Africa = the ${NAMES.length} mapped territories. ${DISCLAIMER}</div>`;
+  $("cmp-body").innerHTML=charts+html+comm+disc; $("dlg-compare").classList.add("open");
+  $("cmp-regen").onclick=genCommentary; genCommentary();
+}
+function exportCSV(){
+  const enabled=Object.keys(CATS).filter(k=>S.cats[k].on);
+  const rows=[["Group","Countries",...enabled.map(c=>CATS[c].label+" ("+AGGS[S.cats[c].agg]+")")]];
+  for(const g of S.groups){ const names=groupNames(g.id);
+    rows.push([g.name,names.length,...enabled.map(c=>{const v=agg(c,names,S.cats[c].agg);return v==null?"":Array.isArray(v)?v[0]+"–"+v[1]:Math.round(v*100)/100;})]); }
+  const csvStr=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n")+"\n\n\"Disclaimer\",\""+DISCLAIMER.replace(/"/g,'""')+"\"";
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csvStr],{type:"text/csv"})); a.download="atlasbench-groups.csv"; a.click();
+}
+
+/* ---------- wiring ---------- */
+$("btn-analysis").onclick=()=>{S.analysisOpen=!S.analysisOpen;renderAll();};
+$("btn-left").onclick=()=>{S.leftOpen=!S.leftOpen;renderAll();};
+document.querySelectorAll(".toolbar [data-mode]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;renderAll();});
+$("btn-addgroup").onclick=()=>{addGroup();renderAll();};
+$("btn-compare").onclick=openCompare;
+$("btn-export").onclick=()=>$("dlg-export").classList.add("open");
+$("btn-csv").onclick=exportCSV;
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));
+document.querySelectorAll(".dlg-back").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.classList.remove("open");}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".dlg-back.open").forEach(d=>d.classList.remove("open"));hideCtx();}});
+$("in-title").value=S.title; $("in-caption").value=S.caption;
+$("in-title").oninput=e=>{S.title=e.target.value;renderChrome();renderLegend();persist();};
+$("in-caption").oninput=e=>{S.caption=e.target.value;renderChrome();renderLegend();persist();};
+$("headline").onchange=e=>{S.headline=e.target.value;renderAll();};
+$("foot-txt").textContent=DISCLAIMER;
+
+renderAll();
+initMap();
+</script>
+</body>
+</html>
