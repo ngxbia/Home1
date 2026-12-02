@@ -453,8 +453,8 @@ MZ-P,MOZ,Cabo Delgado,Province,MZ-P,Q466538
 MZ-G,MOZ,Gaza,Province,MZ-G,Q466526
 MZ-I,MOZ,Inhambane,Province,MZ-I,Q466547
 MZ-B,MOZ,Manica,Province,MZ-B,Q622792
-MOZ-1927,MOZ,Maputo,Province,,Q379658
-MOZ-5854,MOZ,Maputo,Province,,Q3889
+MZ-L,MOZ,Maputo,Province,MZ-L,Q379658
+MZ-MPM,MOZ,Maputo City,City,MZ-MPM,Q3889
 MZ-N,MOZ,Nampula,Province,MZ-N,Q622794
 MZ-A,MOZ,Niassa,Province,MZ-A,Q622799
 MZ-S,MOZ,Sofala,Province,MZ-S,Q622801

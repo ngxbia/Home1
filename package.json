@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "tsc && vitest run",
-    "build:provinces": "node scripts/build-provinces.mjs"
+    "build:provinces": "node scripts/build-provinces.mjs",
+    "fetch:data": "node scripts/fetch-data.mjs"
   },
   "dependencies": {
     "d3-dsv": "^3.0.1",

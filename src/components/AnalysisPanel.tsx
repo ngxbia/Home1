@@ -286,16 +286,21 @@ function TerritoryView({ code, close }: { code: Iso3; close: React.ReactNode }) 
           ))}
           {pc && <StatCard c={pc} />}
         </div>
-        {!AFRICA.values.has(code) && (
+        {AFRICA.subByCode.has(code) && (
           <div className="hint">
-            No figures at {AFRICA.subByCode.get(code)?.type.toLowerCase() || "this"} level yet. A polity that holds every part of{" "}
-            {AFRICA.byCode.get(AFRICA.subByCode.get(code)?.iso3 ?? "")?.name ?? "a country"} counts the whole country's figures.
+            {Object.keys(AFRICA.values.get(code) ?? {}).length
+              ? `Only population is available at ${AFRICA.subByCode.get(code)!.type.toLowerCase() || "this"} level (see Sources for its year). `
+              : `No figures at ${AFRICA.subByCode.get(code)!.type.toLowerCase() || "this"} level yet. `}
+            A polity that holds every part of {AFRICA.byCode.get(AFRICA.subByCode.get(code)!.iso3)?.name} counts the whole
+            country's national figures.
           </div>
         )}
-        <div className="hint" style={{ fontSize: 10.5 }}>
-          Ranks are within the {n} mapped {AFRICA.meta.scopeLabel} territories.
-          {AFRICA.meta.placeholder && " Placeholder data."}
-        </div>
+        {!AFRICA.subByCode.has(code) && (
+          <div className="hint" style={{ fontSize: 10.5 }}>
+            Ranks are among the {n} mapped {AFRICA.meta.scopeLabel} countries and territories with data.
+            {AFRICA.meta.placeholder && " Placeholder data."}
+          </div>
+        )}
       </div>
     </>
   );

@@ -39,10 +39,10 @@ Goal: the React app does everything `docs/reference/prototype.html` does, using 
 ## M3 · Real data
 - [ ] ❓ Decide Western Sahara handling (see `docs/DATA.md` §Disputed territories); Somaliland is settled (part of Somalia)
 - [ ] ❓ Choose lake source and count definition (HydroLAKES vs GLWD, size threshold)
-- [ ] `scripts/fetch-worldbank.ts` per `docs/DATA.md`; generate `africa-wb-{YEAR}` + world benchmarks
+- [x] `scripts/fetch-data.mjs` per `docs/DATA.md`; generates `africa-wb` + world benchmarks (owner request: real data now)
 - [ ] Add the five island states (CPV, COM, MUS, STP, SYC) to territories
 - [ ] Dataset switcher (placeholder vs World Bank year); footer shows the active dataset's sources and year
-- [ ] Remove the "Placeholder data" tag when a real dataset is active
+- [x] Remove the "Placeholder data" tag when a real dataset is active
 
 ## M4 · Export and AI commentary
 - [ ] Map as SVG and PNG (2×): map, title block, legend with headline stats, caption, source line; fonts embedded or outlined
@@ -89,3 +89,4 @@ Keep these fixed when porting the UI:
 - 2026-12 · Owner request: legend entries renamed **polities**, with confederations (members drawn in shades of the parent colour) and unions (members keep their colour, tinted 30% toward the union's). One parent at most, nesting allowed (unions of confederations), no cycles; stats aggregate the whole subtree. `Group` keeps its name in code. Older saved projects load as flat polities. Containers may also hold territories directly. Preset commentary compares top-level polities only, to avoid comparing a union with its own members.
 - 2026-12 · Owner request (pulled forward from M5): split any of 49 countries into Natural Earth admin-1 subdivisions from the right-click menu, merge back by plurality (unassigned counts). Subdivisions are clipped to the map's country outlines; Western Sahara is not splittable; Somalia's north-west is one neutrally named piece. Province figures: none yet (shown as missing, never zero); sourcing them is next.
 - 2026-12 · Found while building provinces: world-atlas's Morocco outline includes most of Western Sahara (the 'W. Sahara' shape is only the eastern strip). Flagged for the open Western Sahara decision; not changed.
+- 2026-12 · Owner request: use real-world data only. The app now loads World Bank WDI 2023 country figures (+ OCHA COD-PS province populations for 19 countries that pass name, year ≥ 2015 and national-total checks). Placeholder files kept as the test fixture. Lakes: no real source yet, so empty and switched off by default. No dataset switcher yet (future projections will arrive as another dataset).

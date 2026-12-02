@@ -1,6 +1,22 @@
 # Data
 
-## What ships today
+## What the app uses (real data)
+
+| File | Contents |
+|---|---|
+| `data/indicators/africa-wb.csv` | **World Bank WDI 2023** country figures (population, GDP, life expectancy, land area, population growth), converted to app units; plus **province populations** for 19 countries (rows keyed by subdivision code, `pop` only) |
+| `data/indicators/africa-wb.meta.json` | Units (with indicator codes), sources, notes (gaps, province years), disclaimer shown in the footer |
+| `data/indicators/world-benchmarks-wb.json` | World (`WLD`) values for the same indicators; `countries: 196` |
+
+Built by `npm run fetch:data` (`scripts/fetch-data.mjs`, `--year` to change the reference year). Rules:
+- Country values are for the reference year; if missing, the latest value from the previous 5 years is used and listed in the notes. Still missing = empty (Western Sahara has no World Bank series; South Sudan and Eritrea have no 2023 GDP).
+- **Province populations** come from OCHA's *Common Operational Datasets – Population Statistics* (HDX "Global – Subnational Population Statistics", CC BY). A country is included only if (1) its admin-1 units match ours one-to-one by name (hand-reviewed spelling variants are listed in the script), (2) the reference year is 2015 or later, and (3) the provinces add up to within 25% of the World Bank national figure. That gives AGO, BEN, CAF, CMR, GAB, LBR, LSO, MOZ, MRT, NER, NGA, SEN, SLE, SSD, SWZ, TGO, ZAF, ZMB, ZWE. Skipped with reasons in the script's report: different boundaries (e.g. KEN, ETH, COD, TZA, UGA, BFA), figures before 2015 (DJI, EGY, ERI), inconsistent totals (RWA), names that don't correspond (MDG, MLI), or no OCHA data (DZA, MAR, LBY, COG, GMB, GNB, GNQ).
+- Provinces have **population only**; their other figures are missing. A polity holding all of a country uses the national figures.
+- **Freshwater lakes:** no real source chosen yet (❓ below), so the column is empty and the category starts switched off.
+
+The placeholder files below remain as the unit-test fixture (stable, hand-checkable numbers); the app no longer shows them.
+
+## Placeholder data (test fixture)
 
 | File | Contents |
 |---|---|
@@ -9,7 +25,7 @@
 | `data/indicators/africa-placeholder.meta.json` | Units, reference year (2025), sources, disclaimer |
 | `data/indicators/world-benchmarks.json` | Fixed world reference values: totals for additive data, averages for intensive data, plus `countries: 196` |
 
-These are illustrative values carried over from the prototype. They are **not** to be cited. The UI labels them "Placeholder data" and every screen shows the disclaimer.
+These are illustrative values carried over from the prototype, used only by tests. They are **not** to be cited.
 
 ### Known gaps
 - **Island states missing:** Cabo Verde (CPV), Comoros (COM), Mauritius (MUS), São Tomé and Príncipe (STP) and Seychelles (SYC) are absent because the prototype used 110m geometry, which omits them. They come back in M3 with real data and 50m geometry.

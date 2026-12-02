@@ -40,3 +40,17 @@ export function tiny(rows: Record<string, Partial<Record<"pop" | "gdp" | "life" 
   ].join("\n");
   return buildDataset(terr, ind, TEST_META);
 }
+
+/** The real dataset the app uses (World Bank WDI + OCHA COD-PS province populations). */
+export function africaWb(): Dataset {
+  return buildDataset(
+    read("territories/africa.csv"),
+    read("indicators/africa-wb.csv"),
+    JSON.parse(read("indicators/africa-wb.meta.json")) as DatasetMeta,
+    read("territories/africa-admin1.csv"),
+  );
+}
+
+export function worldWb(): WorldBenchmarks {
+  return parseWorldBenchmarks(JSON.parse(read("indicators/world-benchmarks-wb.json")));
+}

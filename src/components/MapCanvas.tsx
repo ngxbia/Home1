@@ -177,7 +177,7 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
 
   const tipGroup = tip ? project.groups.find((g) => g.id === project.members[tip.code]) : undefined;
   const tipName = tip ? unitName(AFRICA, tip.code) : "";
-  const tipHasData = tip ? AFRICA.values.has(tip.code) : false;
+  const tipHasData = tip ? Object.keys(AFRICA.values.get(tip.code) ?? {}).length > 0 : false;
   const fmt = (code: Iso3, cat: "pop" | "gdp") => {
     const v = valueOf(AFRICA, code, cat);
     return v === undefined ? "—" : formatValue(cat, v);
@@ -254,7 +254,11 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
         <div className="tip" style={{ left: tip.x + 14, top: tip.y + 10 }}>
           <b>{tipName}</b>
           <br />
-          {tipHasData ? `${fmt(tip.code, "pop")} · ${fmt(tip.code, "gdp")}` : <span className="muted">No figures at this level yet</span>}
+          {tipHasData ? (
+            [fmt(tip.code, "pop"), fmt(tip.code, "gdp")].filter((x) => x !== "—").join(" · ")
+          ) : (
+            <span className="muted">No figures available</span>
+          )}
           {tipGroup && (
             <>
               <br />

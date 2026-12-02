@@ -131,7 +131,8 @@ export function territoryStatCard(
   const v = valueOf(ds, code, cat);
   const gid = p.members[code];
   const groupCodes = gid ? membersOf(p, ds, gid) : null;
-  const rank = rankOf(ds, cat, code);
+  // Ranks compare countries; a subdivision is never ranked against whole countries.
+  const rank = ds.subByCode.has(code) ? null : rankOf(ds, cat, code);
   return {
     cat,
     label: CATEGORIES[cat].label,
@@ -154,7 +155,7 @@ export function territoryGdpPerCapitaCard(
   if (!p.categories.pop.on || !p.categories.gdp.on) return null;
   const pc = gdpPerCapita(ds, [code]);
   if (!pc) return null;
-  const rank = gdpPerCapitaRank(ds, code);
+  const rank = ds.subByCode.has(code) ? null : gdpPerCapitaRank(ds, code);
   return {
     cat: "gdpPerCapita",
     label: "GDP per capita",

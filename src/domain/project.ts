@@ -15,6 +15,8 @@ export const DEFAULT_COLOR = "#5980a6";
 export function defaultCategories(): Record<CategoryKey, CategorySetting> {
   const out = {} as Record<CategoryKey, CategorySetting>;
   for (const k of CATEGORY_ORDER) out[k] = { on: true, agg: CATEGORIES[k].defaultAgg };
+  // No real lake-count source yet (see docs/DATA.md), so the category starts switched off.
+  out.lakes.on = false;
   return out;
 }
 
@@ -29,7 +31,7 @@ export function defaultProject(): Project {
   return {
     version: 1,
     mapId: "africa-countries",
-    datasetId: "africa-placeholder",
+    datasetId: "africa-wb",
     title: "African regional groupings",
     caption: "Groupings are illustrative, not political designations.",
     groups: [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { africa, world, TEST_META } from "../test/fixtures";
+import { africa, africaWb, world, worldWb, TEST_META } from "../test/fixtures";
 import { buildDataset, DatasetError, parseWorldBenchmarks } from "./dataset";
 import { CATEGORY_ORDER } from "./categories";
 
@@ -63,5 +63,50 @@ describe("parsing is strict", () => {
   it("rejects bad world benchmarks", () => {
     expect(() => parseWorldBenchmarks({ pop: 1 })).toThrow(DatasetError);
     expect(() => parseWorldBenchmarks(null)).toThrow(DatasetError);
+  });
+});
+
+describe("real dataset (World Bank + OCHA COD-PS)", () => {
+  const ds = africaWb();
+  const countries = ds.territories.map((t) => t.iso3);
+
+  it("is real data and says where it comes from", () => {
+    expect(ds.meta.placeholder).toBe(false);
+    expect(ds.meta.sources.join(" ")).toMatch(/World Bank/);
+    expect(ds.meta.disclaimer).toMatch(/CC BY/);
+  });
+
+  it("has national figures for nearly every country, and leaves gaps empty rather than zero", () => {
+    for (const k of ["pop", "life", "area", "growth"] as const) {
+      const n = countries.filter((c) => ds.values.get(c)?.[k] !== undefined).length;
+      expect(n, k).toBeGreaterThanOrEqual(countries.length - 1); // Western Sahara has no World Bank series
+    }
+    expect(ds.values.get("ESH")).toEqual({});
+    for (const v of ds.values.values()) for (const x of Object.values(v)) expect(x).toBeGreaterThan(-10);
+    expect(countries.some((c) => ds.values.get(c)?.lakes !== undefined)).toBe(false); // no lake source yet
+  });
+
+  it("is in the app's units (Nigeria ≈ 200+ million people, ≈ 900k km²)", () => {
+    expect(ds.values.get("NGA")!.pop!).toBeGreaterThan(200);
+    expect(ds.values.get("NGA")!.pop!).toBeLessThan(260);
+    expect(ds.values.get("NGA")!.area!).toBeCloseTo(910, -2);
+  });
+
+  it("has province populations only, and they add up to roughly the national figure", () => {
+    const withProvinces = [...ds.subdivisions.entries()].filter(([, subs]) => subs.every((s) => ds.values.has(s.code)));
+    expect(withProvinces.length).toBeGreaterThanOrEqual(15);
+    for (const [iso3, subs] of withProvinces) {
+      for (const s of subs) expect(Object.keys(ds.values.get(s.code)!), s.code).toEqual(["pop"]);
+      const sum = subs.reduce((a, s) => a + ds.values.get(s.code)!.pop!, 0);
+      const national = ds.values.get(iso3)!.pop!;
+      // Different sources and years (census-based vs World Bank), so only a loose consistency check.
+      expect(sum / national, iso3).toBeGreaterThan(0.75);
+      expect(sum / national, iso3).toBeLessThan(1.25);
+    }
+  });
+
+  it("loads world benchmarks", () => {
+    expect(worldWb().pop!).toBeGreaterThan(7500);
+    expect(worldWb().countries).toBe(196);
   });
 });

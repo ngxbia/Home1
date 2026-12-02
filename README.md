@@ -44,6 +44,6 @@ npm run check    # typecheck + tests
 | `src/components/` | React components (tools column, map, legend, analysis panel, dialogs) |
 | `src/map/` | Geometry join (incl. merged shapes) and projection |
 
-## Data notice
+## Data
 
-The bundled figures are **placeholders** modelled on World Bank Open Data and the Global Lakes & Wetlands Database. They're illustrative only; don't cite them. Milestone 3 replaces them with real World Bank data.
+Country figures are **World Bank World Development Indicators (2023, CC BY 4.0)**; province populations for 19 countries come from **OCHA COD-PS via HDX (CC BY)**; boundaries are **Natural Earth** (public domain). Freshwater lake counts are not yet available. Refresh with `npm run fetch:data`; details in `docs/DATA.md`.

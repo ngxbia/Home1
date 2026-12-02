@@ -1,0 +1,25 @@
+{
+  "id": "africa-wb",
+  "label": "Africa — World Bank 2023",
+  "scopeLabel": "Africa",
+  "referenceYear": 2023,
+  "placeholder": false,
+  "units": {
+    "pop": "millions of people (SP.POP.TOTL)",
+    "gdp": "billions of current US$ (NY.GDP.MKTP.CD)",
+    "life": "years at birth (SP.DYN.LE00.IN)",
+    "area": "thousand km² of land (AG.LND.TOTL.K2)",
+    "lakes": "no data: lake source not yet chosen",
+    "growth": "% per year (SP.POP.GROW)"
+  },
+  "sources": [
+    "World Bank, World Development Indicators (CC BY 4.0), retrieved 2026-12-02",
+    "OCHA Common Operational Datasets – Population Statistics, via HDX (CC BY): province populations"
+  ],
+  "notes": [
+    "Somalia includes Somaliland (one territory, one data row).",
+    "No World Bank value: ESH pop, ESH gdp, SSD gdp, ERI gdp, ESH life, ESH area, ESH growth.",
+    "Province populations (population only; other figures are national): AGO 2024, BEN 2024, CAF 2015, CMR 2025, GAB 2022, LBR 2020, LSO 2022, MOZ 2025, MRT 2022, NER 2024, NGA 2022, SEN 2022, SLE 2020, SSD 2022, SWZ 2022, TGO 2021, ZAF 2020, ZMB 2020, ZWE 2023."
+  ],
+  "disclaimer": "Country figures: World Bank World Development Indicators, 2023 (or latest earlier year where noted), CC BY 4.0. Province populations: OCHA COD-PS via HDX, CC BY, reference years vary by country. Freshwater lake counts: not yet available. Totals for \"Africa\" cover the mapped territories only."
+}

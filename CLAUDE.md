@@ -27,6 +27,7 @@ data/                     source-of-truth data files (CSV/JSON), joined by ISO c
   geometry/               africa-admin1.topo.json, built by `npm run build:provinces` (scripts/)
   indicators/*.csv        one row per territory, one column per category; empty cell = no data
   indicators/*.meta.json  units, year, sources, disclaimer for a dataset
+                          africa-wb.* = real data the app uses (npm run fetch:data); africa-placeholder.* = test fixture
 src/domain/               PURE stats engine: types, categories, aggregation, benchmarks, formatting,
                           project model + operations, CSV/commentary. No DOM, no React, no fetch.
 src/map/                  geometry join (joinTopology merges geo_merge shapes) and projection to SVG paths

@@ -89,7 +89,7 @@ describe("legend and compare", () => {
   it("compare table has a row per enabled category plus GDP per capita and territory count", () => {
     const rows = compareTable(ds, wb, p);
     expect(rows.map((r) => r.label.split(" · ")[0])).toEqual([
-      "Population", "Pop. growth", "GDP", "Life expectancy", "Land area", "Freshwater lakes", "GDP per capita", "Territories",
+      "Population", "Pop. growth", "GDP", "Life expectancy", "Land area", "GDP per capita", "Territories", // lakes off by default
     ]);
     const pop = rows[0]!;
     expect(pop.cells[2]).toEqual({ value: "315.9M", sub: ["21.5% of Africa", "3.9% of World"] });

@@ -35,6 +35,9 @@ const RENAME = {
   // Owner decision: Somaliland is part of Somalia. Natural Earth has one shape for Somalia's five
   // north-western regions, so it is named after those regions rather than given a political label.
   "SOL+00?": { code: "SO-NW", name: "Awdal, Woqooyi Galbeed, Togdheer, Sanaag & Sool", type: "Regions" },
+  // Natural Earth names both of these "Maputo Province"; the 100 km² one is the capital city.
+  "MOZ-1927": { code: "MZ-L", name: "Maputo", type: "Province", iso: "MZ-L" },
+  "MOZ-5854": { code: "MZ-MPM", name: "Maputo City", type: "City", iso: "MZ-MPM" },
 };
 
 async function loadAdmin1(arg) {
@@ -133,8 +136,8 @@ async function main() {
         iso3: t.iso3,
         name: fix?.name ?? cleanName(p),
         type: fix?.type ?? (p.type_en || p.type || ""),
-        iso_3166_2: fix ? "" : iso2,
-        wikidata: fix ? "" : (p.wikidataid ?? ""),
+        iso_3166_2: fix ? (fix.iso ?? "") : iso2,
+        wikidata: fix && !fix.iso ? "" : (p.wikidataid ?? ""),
       };
       kept.push(row);
       features.push({ type: "Feature", id: code, properties: { code, iso3: t.iso3 }, geometry: f.geometry });
