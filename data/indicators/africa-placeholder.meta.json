@@ -16,5 +16,8 @@
     "Modeled on World Bank Open Data (population, GDP, life expectancy, land area, population growth)",
     "Lake counts modeled on the Global Lakes & Wetlands Database (GLWD)"
   ],
+  "notes": [
+    "Somalia includes Somaliland (one territory, one data row)."
+  ],
   "disclaimer": "Placeholder figures modeled on World Bank Open Data (population, GDP nominal, life expectancy, land area, population growth) and the Global Lakes & Wetlands Database (freshwater lake counts). Reference year 2025 — illustrative only, not refreshed from live sources; verify before citing."
 }

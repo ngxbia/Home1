@@ -1,52 +1,51 @@
-iso3,iso_n3,name,geo_name,un_member
-MAR,504,Morocco,Morocco,true
-DZA,012,Algeria,Algeria,true
-TUN,788,Tunisia,Tunisia,true
-LBY,434,Libya,Libya,true
-EGY,818,Egypt,Egypt,true
-ESH,732,Western Sahara,W. Sahara,false
-MRT,478,Mauritania,Mauritania,true
-MLI,466,Mali,Mali,true
-NER,562,Niger,Niger,true
-TCD,148,Chad,Chad,true
-SDN,729,Sudan,Sudan,true
-BFA,854,Burkina Faso,Burkina Faso,true
-SSD,728,South Sudan,S. Sudan,true
-SEN,686,Senegal,Senegal,true
-GMB,270,Gambia,Gambia,true
-GNB,624,Guinea-Bissau,Guinea-Bissau,true
-GIN,324,Guinea,Guinea,true
-SLE,694,Sierra Leone,Sierra Leone,true
-LBR,430,Liberia,Liberia,true
-CIV,384,Côte d'Ivoire,Côte d'Ivoire,true
-GHA,288,Ghana,Ghana,true
-TGO,768,Togo,Togo,true
-BEN,204,Benin,Benin,true
-NGA,566,Nigeria,Nigeria,true
-CMR,120,Cameroon,Cameroon,true
-CAF,140,Central African Republic,Central African Rep.,true
-GNQ,226,Equatorial Guinea,Eq. Guinea,true
-GAB,266,Gabon,Gabon,true
-COG,178,Republic of the Congo,Congo,true
-COD,180,DR Congo,Dem. Rep. Congo,true
-UGA,800,Uganda,Uganda,true
-KEN,404,Kenya,Kenya,true
-TZA,834,Tanzania,Tanzania,true
-RWA,646,Rwanda,Rwanda,true
-BDI,108,Burundi,Burundi,true
-ETH,231,Ethiopia,Ethiopia,true
-ERI,232,Eritrea,Eritrea,true
-DJI,262,Djibouti,Djibouti,true
-SOM,706,Somalia,Somalia,true
-SOL,,Somaliland,Somaliland,false
-AGO,024,Angola,Angola,true
-ZMB,894,Zambia,Zambia,true
-MWI,454,Malawi,Malawi,true
-MOZ,508,Mozambique,Mozambique,true
-ZWE,716,Zimbabwe,Zimbabwe,true
-BWA,072,Botswana,Botswana,true
-NAM,516,Namibia,Namibia,true
-ZAF,710,South Africa,South Africa,true
-LSO,426,Lesotho,Lesotho,true
-SWZ,748,Eswatini,eSwatini,true
-MDG,450,Madagascar,Madagascar,true
+iso3,iso_n3,name,geo_name,un_member,geo_merge
+MAR,504,Morocco,Morocco,true,
+DZA,012,Algeria,Algeria,true,
+TUN,788,Tunisia,Tunisia,true,
+LBY,434,Libya,Libya,true,
+EGY,818,Egypt,Egypt,true,
+ESH,732,Western Sahara,W. Sahara,false,
+MRT,478,Mauritania,Mauritania,true,
+MLI,466,Mali,Mali,true,
+NER,562,Niger,Niger,true,
+TCD,148,Chad,Chad,true,
+SDN,729,Sudan,Sudan,true,
+BFA,854,Burkina Faso,Burkina Faso,true,
+SSD,728,South Sudan,S. Sudan,true,
+SEN,686,Senegal,Senegal,true,
+GMB,270,Gambia,Gambia,true,
+GNB,624,Guinea-Bissau,Guinea-Bissau,true,
+GIN,324,Guinea,Guinea,true,
+SLE,694,Sierra Leone,Sierra Leone,true,
+LBR,430,Liberia,Liberia,true,
+CIV,384,Côte d'Ivoire,Côte d'Ivoire,true,
+GHA,288,Ghana,Ghana,true,
+TGO,768,Togo,Togo,true,
+BEN,204,Benin,Benin,true,
+NGA,566,Nigeria,Nigeria,true,
+CMR,120,Cameroon,Cameroon,true,
+CAF,140,Central African Republic,Central African Rep.,true,
+GNQ,226,Equatorial Guinea,Eq. Guinea,true,
+GAB,266,Gabon,Gabon,true,
+COG,178,Republic of the Congo,Congo,true,
+COD,180,DR Congo,Dem. Rep. Congo,true,
+UGA,800,Uganda,Uganda,true,
+KEN,404,Kenya,Kenya,true,
+TZA,834,Tanzania,Tanzania,true,
+RWA,646,Rwanda,Rwanda,true,
+BDI,108,Burundi,Burundi,true,
+ETH,231,Ethiopia,Ethiopia,true,
+ERI,232,Eritrea,Eritrea,true,
+DJI,262,Djibouti,Djibouti,true,
+SOM,706,Somalia,Somalia,true,Somaliland
+AGO,024,Angola,Angola,true,
+ZMB,894,Zambia,Zambia,true,
+MWI,454,Malawi,Malawi,true,
+MOZ,508,Mozambique,Mozambique,true,
+ZWE,716,Zimbabwe,Zimbabwe,true,
+BWA,072,Botswana,Botswana,true,
+NAM,516,Namibia,Namibia,true,
+ZAF,710,South Africa,South Africa,true,
+LSO,426,Lesotho,Lesotho,true,
+SWZ,748,Eswatini,eSwatini,true,
+MDG,450,Madagascar,Madagascar,true,

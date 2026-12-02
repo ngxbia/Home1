@@ -22,7 +22,7 @@ Vite 8 · React 19 · TypeScript (strict, `noUncheckedIndexedAccess`) · d3-geo 
 
 ```
 data/                     source-of-truth data files (CSV/JSON), joined by ISO codes at runtime
-  territories/*.csv       territory list: iso3, iso_n3, name, geo_name, un_member
+  territories/*.csv       territory list: iso3, iso_n3, name, geo_name, un_member, geo_merge
   indicators/*.csv        one row per territory, one column per category; empty cell = no data
   indicators/*.meta.json  units, year, sources, disclaimer for a dataset
 src/domain/               PURE stats engine: types, categories, aggregation, benchmarks, formatting,
@@ -46,13 +46,13 @@ docs/                     brief, PRD, architecture, data, roadmap, design-system
 **Architecture:**
 - All stats maths lives in `src/domain` and is unit-tested. Components call domain functions and format with `src/domain/format.ts`. If you need a new calculation, add it to the domain with a test first.
 - Project state is the `Project` type in `src/domain/types.ts`; change it only through the pure operations in `src/domain/project.ts` (they return new objects, which makes undo trivial). Anything loaded from storage, files or URLs goes through `normalizeProject`.
-- Geometry and data are separate files joined by ISO 3166 codes (`iso3`; `iso_n3` for world-atlas features; `geo_name` as fallback for territories without a numeric code). Keep `iso_n3` as a string ("012").
+- Geometry and data are separate files joined by ISO 3166 codes (`iso3`; `iso_n3` for world-atlas features; `geo_name` as fallback for territories without a numeric code; `geo_merge` folds extra shapes into a territory, merged with `joinTopology`). Keep `iso_n3` as a string ("012").
 - Group colours are concrete CSS colour strings, never `var(--…)`, so SVG/PNG export renders correctly.
 - The Anthropic API key lives only on the server (M4). The browser never sees it.
 
 **Design:** use the Industry design system (`docs/design-system.md`): tokens via `var(--color-*)`, `var(--font-*)`; square corners; hairline borders; `.blueprint` frames with four `<i class="corner …">` marks; Barlow Condensed uppercase headings; Lucide icons at stroke-width 1.5; themed `:focus-visible`. Match the prototype's visual language rather than inventing new components.
 
-**Content sensitivity:** territories include Western Sahara and Somaliland (`un_member=false`). Groupings are user-defined and illustrative; keep the caption "Groupings are illustrative, not political designations" in the demo. Don't add political labels to territories. See `docs/DATA.md` §Disputed territories before changing how they're handled.
+**Content sensitivity:** Somaliland is part of Somalia (owner decision; one shape, one data row via `geo_merge`). Western Sahara is shown separately (`un_member=false`) pending an M3 decision. Groupings are user-defined and illustrative; keep the caption "Groupings are illustrative, not political designations" in the demo. Don't add political labels to territories. See `docs/DATA.md` §Disputed territories before changing how they're handled.
 
 ## How to work in this repo
 

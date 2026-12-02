@@ -4,7 +4,7 @@
 
 | File | Contents |
 |---|---|
-| `data/territories/africa.csv` | 51 territories from the prototype: `iso3`, `iso_n3` (ISO numeric, zero-padded string), display `name`, `geo_name` (the name used by world-atlas / Natural Earth), `un_member` |
+| `data/territories/africa.csv` | 50 territories: `iso3`, `iso_n3` (ISO numeric, zero-padded string), display `name`, `geo_name` (the name used by world-atlas / Natural Earth), `un_member`, optional `geo_merge` (semicolon-separated geometry names drawn as part of this territory) |
 | `data/indicators/africa-placeholder.csv` | **Placeholder** figures for each territory: `pop` (millions), `gdp` (US$ billions, nominal), `life` (years), `area` (thousand km²), `lakes` (count of major freshwater lakes), `growth` (% per year) |
 | `data/indicators/africa-placeholder.meta.json` | Units, reference year (2025), sources, disclaimer |
 | `data/indicators/world-benchmarks.json` | Fixed world reference values: totals for additive data, averages for intensive data, plus `countries: 196` |
@@ -13,7 +13,7 @@ These are illustrative values carried over from the prototype. They are **not** 
 
 ### Known gaps
 - **Island states missing:** Cabo Verde (CPV), Comoros (COM), Mauritius (MUS), São Tomé and Príncipe (STP) and Seychelles (SYC) are absent because the prototype used 110m geometry, which omits them. They come back in M3 with real data and 50m geometry.
-- **Territory codes:** Somaliland has no ISO code; it uses Natural Earth's `ADM0_A3` code `SOL` and joins to geometry by name.
+- **Somaliland:** not a separate territory. Natural Earth ships it as its own polygon (no ISO code); `geo_merge` on Somalia's row folds it into Somalia's outline (`joinTopology` merges the shapes along shared arcs, so no internal border is drawn). Somalia's placeholder figures already describe the whole country, so the prototype's separate Somaliland row (which double-counted) was removed.
 
 ## Real data (Milestone 3)
 
@@ -47,13 +47,11 @@ Whichever is chosen, the count definition (threshold, freshwater vs saline, rese
 - Country level: `world-atlas/countries-50m.json`. Feature `id` is the ISO numeric code; `properties.name` is the short name.
 - Admin-1 (M5): Natural Earth `ne_10m_admin_1_states_provinces`, keyed by `iso_3166_2`. Convert to TopoJSON with `mapshaper` and simplify per depth.
 
-## Disputed territories ❓
+## Disputed territories
 
-The prototype follows Natural Earth's default view and shows **Western Sahara** and **Somaliland** as separate, selectable territories. This matters for real data:
-- World Bank/UN figures for **Somalia** generally cover the whole of Somalia including Somaliland, and there is no separate Somaliland series. Showing both with World Bank data would either double-count or leave Somaliland empty.
-- **Western Sahara** has no World Bank series.
+**Somaliland: decided (owner, 2026-12).** Somaliland is treated as part of Somalia, not as a separate territory: one selectable shape (Somalia's outline including Somaliland), one data row. This also matches World Bank/UN series for Somalia, which cover the whole country, so M3 needs no special case.
 
-Decision needed before M3 (options): (a) keep both selectable and show "no data" for them, flagging that Somalia's figures include Somaliland; (b) merge Somaliland's geometry into Somalia for data purposes while keeping the outline; (c) offer Natural Earth's point-of-view variants as a setting. Record the decision in the roadmap's Decisions log and in the dataset `.meta.json`.
+**Western Sahara ❓** is still shown as a separate, selectable territory (Natural Earth's default view) and has no World Bank series. Decision needed before M3 (options): (a) keep it selectable and show "no data"; (b) fold it into a neighbouring territory's shape via `geo_merge`; (c) offer Natural Earth's point-of-view variants as a setting. Record the decision in the roadmap's Decisions log and in the dataset `.meta.json`.
 
 ## Adding a dataset
 1. Add `data/indicators/<id>.csv` with an `iso3` column and any of `pop,gdp,life,area,lakes,growth` (empty = no data).

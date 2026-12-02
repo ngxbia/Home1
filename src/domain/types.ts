@@ -6,7 +6,7 @@
  * statistics are computed lives here so it can be unit-tested.
  */
 
-/** ISO 3166-1 alpha-3 code (or a Natural Earth ADM0_A3 code for territories without one, e.g. "SOL"). */
+/** ISO 3166-1 alpha-3 code (or a Natural Earth ADM0_A3 code for a territory without one). */
 export type Iso3 = string;
 
 export type CategoryKey = "pop" | "growth" | "gdp" | "life" | "area" | "lakes";
@@ -34,7 +34,12 @@ export interface Territory {
   name: string;
   /** Name used by the geometry source (world-atlas / Natural Earth), used as a join fallback. */
   geoName: string;
-  /** False for territories that are not UN member states (e.g. Western Sahara, Somaliland). */
+  /**
+   * Extra geometry-source names whose shapes are drawn as part of this territory
+   * (e.g. Somalia includes Natural Earth's separate "Somaliland" polygon). See docs/DATA.md.
+   */
+  geoMerge: string[];
+  /** False for territories that are not UN member states (e.g. Western Sahara). */
   unMember: boolean;
 }
 
@@ -49,6 +54,8 @@ export interface DatasetMeta {
   placeholder: boolean;
   units: Partial<Record<CategoryKey, string>>;
   sources: string[];
+  /** Dataset-specific notes shown with the sources (e.g. how disputed territories are counted). */
+  notes?: string[];
   disclaimer: string;
 }
 

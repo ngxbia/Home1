@@ -37,7 +37,7 @@ Goal: the React app does everything `docs/reference/prototype.html` does, using 
 - [ ] ❓ Shareable link (project encoded in the URL) — useful but makes URLs long; confirm with owner
 
 ## M3 · Real data
-- [ ] ❓ Decide disputed-territory handling (see `docs/DATA.md` §Disputed territories)
+- [ ] ❓ Decide Western Sahara handling (see `docs/DATA.md` §Disputed territories); Somaliland is settled (part of Somalia)
 - [ ] ❓ Choose lake source and count definition (HydroLAKES vs GLWD, size threshold)
 - [ ] `scripts/fetch-worldbank.ts` per `docs/DATA.md`; generate `africa-wb-{YEAR}` + world benchmarks
 - [ ] Add the five island states (CPV, COM, MUS, STP, SYC) to territories
@@ -80,3 +80,4 @@ Keep these fixed when porting the UI:
 - 2026-11 · Stack: Vite 8 + React 19 + TS + d3 + zustand + Vitest. Web app first; desktop/mobile wrappers later if needed.
 - 2026-11 · Comparison wording: "12.4% of Africa", "+2.3 yrs vs World" (the prototype wrote "12.4% Africa").
 - 2026-12 · M0 closed: `npm install` resolved every declared range with no bumps (Vite 8, Vitest 5.1, TS 6); `npm run check` green (47 tests); smoke screen renders with no console errors under Node 22.
+- 2026-12 · Owner decision: Somaliland is part of Somalia, not a separate territory. Removed the `SOL` row (Somalia's placeholder figures already covered the whole country, so the prototype double-counted); Somalia's map shape now includes Somaliland via the new `geo_merge` column and `joinTopology`. 50 territories. Western Sahara remains an open question for M3.

@@ -36,6 +36,11 @@ export function parseTerritories(csv: string): Territory[] {
       name: (r.name ?? "").trim() || iso3,
       geoName: (r.geo_name ?? "").trim(),
       unMember: (r.un_member ?? "").trim().toLowerCase() !== "false",
+      // Optional column: semicolon-separated geometry names merged into this territory's shape.
+      geoMerge: (r.geo_merge ?? "")
+        .split(";")
+        .map((x) => x.trim())
+        .filter(Boolean),
     };
   });
 }

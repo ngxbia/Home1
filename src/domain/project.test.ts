@@ -11,7 +11,7 @@ describe("default project", () => {
     const p = defaultProject();
     for (const code of Object.keys(p.members)) expect(ds.byCode.has(code), code).toBe(true);
     expect(membersOf(p, ds, "g1")).toEqual(["MAR", "DZA", "TUN", "LBY"]);
-    expect(unassigned(p, ds).length).toBe(51 - 24);
+    expect(unassigned(p, ds).length).toBe(50 - 24);
   });
 });
 
