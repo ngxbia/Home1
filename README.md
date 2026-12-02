@@ -4,7 +4,7 @@ A map editor where every legend entry is also an analysis group. Colour a set of
 
 This repository turns the Claude Design prototype into a real web app, built step by step with Claude Code.
 
-**Status:** Milestone 0 complete. The statistics engine, data files and app scaffold are in place and tested; the full map editor is Milestone 1. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+**Status:** Milestone 1 complete: the map editor works end to end (paint, legend groups with live statistics, analysis panel, compare, CSV export, autosave). Next is Milestone 2, editing quality. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Building it with Claude Code
 
@@ -13,7 +13,7 @@ This repository turns the Claude Design prototype into a real web app, built ste
 3. Type **`/next-milestone`**. Claude picks up the first unfinished milestone, plans it, builds it, runs the checks and ticks it off. It will stop and ask you when a milestone needs a decision only you can make (marked ❓ in the roadmap).
 4. Type **`/preflight`** any time to run the full check.
 
-A good first session: `/next-milestone` (finishes M0: install, confirm tests, run the app), then `/next-milestone` again for M1.
+Type `/next-milestone` to continue with the next unfinished milestone.
 
 ## Running it yourself
 
@@ -39,6 +39,10 @@ npm run check    # typecheck + tests
 | `docs/reference/layout-options.html` | Layout alternatives explored during design |
 | `data/` | Territories and indicator files (placeholder figures for now) |
 | `src/domain/` | The statistics engine (pure TypeScript, unit-tested) |
+| `src/state/` | Editor operations (pure, tested), zustand store, autosave |
+| `src/ui/` | View models: domain results → strings for components (tested) |
+| `src/components/` | React components (tools column, map, legend, analysis panel, dialogs) |
+| `src/map/` | Geometry join (incl. merged shapes) and projection |
 
 ## Data notice
 

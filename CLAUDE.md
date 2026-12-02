@@ -27,7 +27,10 @@ data/                     source-of-truth data files (CSV/JSON), joined by ISO c
   indicators/*.meta.json  units, year, sources, disclaimer for a dataset
 src/domain/               PURE stats engine: types, categories, aggregation, benchmarks, formatting,
                           project model + operations, CSV/commentary. No DOM, no React, no fetch.
-src/map/                  geometry join (and, from M1, the map renderer)
+src/map/                  geometry join (joinTopology merges geo_merge shapes) and projection to SVG paths
+src/state/                editor.ts: pure editor operations (tested); store.ts: zustand store + autosave; persist.ts
+src/ui/viewModel.ts       domain results → strings/cards for components (tested)
+src/components/           React components (ToolsPanel, MapCanvas, ContextMenu, Overlays, AnalysisPanel, Dialogs)
 src/data/index.ts         loads /data into the app (Vite ?raw imports)
 src/styles/industry.css   the Industry design system tokens + components (vendored, don't edit casually)
 src/test/fixtures.ts      loads the real dataset and builds tiny hand-checkable datasets for tests

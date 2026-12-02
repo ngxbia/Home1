@@ -12,21 +12,21 @@ Work top to bottom. Tick items as they land. ❓ marks a product decision for th
 - [x] `npm run dev` shows the smoke screen with no console errors (fonts load from Google Fonts)
 - [x] If any dependency version fails to resolve, bump to the current compatible release and note it below
 
-## M1 · Editor parity with the prototype
+## M1 · Editor parity with the prototype ✅
 Goal: the React app does everything `docs/reference/prototype.html` does, using the domain engine for every number. Spec: `docs/PRD.md`.
-- [ ] zustand store: `project` + UI state; localStorage persistence via `normalizeProject` (new key `atlasbench-v1`)
-- [ ] App shell and layout (top bar, collapsible tools column, map area, footer) in the Industry style
-- [ ] Map: world-atlas 50m geometry, `joinFeatures`, Mercator fit to Africa, graticule, zoom 1–8× (wheel, drag, buttons, reset)
-- [ ] Group fills: solid / stripes / dots via SVG `<pattern>`s; active-group outline on top
-- [ ] Modes: paint / erase / inspect; tooltip; right-click context menu
-- [ ] Legend: rows with swatch, count, headline value; click to activate; double-click rename; drag reorder; new group; headline select; caption
-- [ ] Tools column: map picker (display only), paint swatches and patterns, category toggles with aggregation selects limited by `allowedAggs`, title and caption fields
-- [ ] Analysis panel: overview / group / territory views, benchmark toggle, stat cards, GDP-per-capita card, member chips, clear/delete group, ranks
-- [ ] Compare dialog: mini bar charts, comparison table with Africa and World columns, preset commentary, disclaimer
-- [ ] Export dialog with working CSV (`groupStatsCsv`); PNG/SVG shown as "coming soon"
-- [ ] Escape closes overlays; focus management for dialogs and the context menu
-- [ ] Remove the Milestone 0 smoke screen
-- [ ] Side-by-side check against the prototype; list deliberate deviations below
+- [x] zustand store: `project` + UI state; localStorage persistence via `normalizeProject` (new key `atlasbench-v1`)
+- [x] App shell and layout (top bar, collapsible tools column, map area, footer) in the Industry style
+- [x] Map: world-atlas 50m geometry, `joinFeatures`, Mercator fit to Africa, graticule, zoom 1–8× (wheel, drag, buttons, reset)
+- [x] Group fills: solid / stripes / dots via SVG `<pattern>`s; active-group outline on top
+- [x] Modes: paint / erase / inspect; tooltip; right-click context menu
+- [x] Legend: rows with swatch, count, headline value; click to activate; double-click rename; drag reorder; new group; headline select; caption
+- [x] Tools column: map picker (display only), paint swatches and patterns, category toggles with aggregation selects limited by `allowedAggs`, title and caption fields
+- [x] Analysis panel: overview / group / territory views, benchmark toggle, stat cards, GDP-per-capita card, member chips, clear/delete group, ranks
+- [x] Compare dialog: mini bar charts, comparison table with Africa and World columns, preset commentary, disclaimer
+- [x] Export dialog with working CSV (`groupStatsCsv`); PNG/SVG shown as "coming soon"
+- [x] Escape closes overlays; focus management for dialogs and the context menu
+- [x] Remove the Milestone 0 smoke screen
+- [x] Side-by-side check against the prototype; list deliberate deviations below
 
 ## M2 · Editing quality
 - [ ] Undo/redo (Ctrl/Cmd+Z, Shift+Z) over `project` changes
@@ -81,3 +81,6 @@ Keep these fixed when porting the UI:
 - 2026-11 · Comparison wording: "12.4% of Africa", "+2.3 yrs vs World" (the prototype wrote "12.4% Africa").
 - 2026-12 · M0 closed: `npm install` resolved every declared range with no bumps (Vite 8, Vitest 5.1, TS 6); `npm run check` green (47 tests); smoke screen renders with no console errors under Node 22.
 - 2026-12 · Owner decision: Somaliland is part of Somalia, not a separate territory. Removed the `SOL` row (Somalia's placeholder figures already covered the whole country, so the prototype double-counted); Somalia's map shape now includes Somaliland via the new `geo_merge` column and `joinTopology`. 50 territories. Western Sahara remains an open question for M3.
+- 2026-12 · M1 landed. Pure editor operations in `src/state/editor.ts` (tested) wrapped by a zustand store; only the `project` is autosaved (`atlasbench-v1`), UI state (active group, mode, panels) starts fresh each load with the first group active (the prototype persisted UI state and opened on Sahel Belt).
+- 2026-12 · M1 deliberate deviations from the prototype: territory outlines use `vector-effect: non-scaling-stroke` so they stay hairline when zoomed (the prototype thickened them up to 8×); zoom buttons jump without animation; zoom controls move left of the analysis panel while it is open (the prototype hid them under it); floating frames show their corner registration marks (the prototype's never rendered); aggregation selects list only each category's allowed aggregations; "territories" instead of "countries" in counts; stat cards and compare cells show "n of m with data" when coverage is partial; the compare table's share lines use the "12.4% of Africa" wording for every Sum of additive/count data (the prototype skipped lakes); legend rows are keyboard-operable (Enter selects, F2 renames); Map as PNG/SVG shown as "Coming soon" (M4).
+- 2026-12 · Compare commentary is the deterministic preset, labelled as such; "Regenerate" recomputes it. AI commentary is M4.

@@ -35,6 +35,12 @@ export interface StatCardVM {
   coverage: string;
 }
 
+/** Inline style for a swatch/bar fill (longhand properties only, so React never mixes shorthand and longhand). */
+export function swatchStyle(g: Pick<Group, "color" | "pattern">): { backgroundColor: string; backgroundImage?: string; backgroundSize?: string } {
+  if (g.pattern === "solid") return { backgroundColor: g.color };
+  return { backgroundColor: "#fff", backgroundImage: swatchCss(g), backgroundSize: g.pattern === "dots" ? "6px 6px" : undefined };
+}
+
 /** CSS background for a legend swatch (the SVG map uses <pattern>s instead). */
 export function swatchCss(g: Pick<Group, "color" | "pattern">): string {
   if (g.pattern === "stripes") return `repeating-linear-gradient(45deg,#fff 0 2px,${g.color} 2px 5px)`;

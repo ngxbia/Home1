@@ -9,6 +9,7 @@ import {
   groupStatCard,
   headlineValue,
   swatchCss,
+  swatchStyle,
   territoryGdpPerCapitaCard,
   territoryStatCard,
 } from "./viewModel";
@@ -76,6 +77,8 @@ describe("legend and compare", () => {
   it("swatches use the concrete group colour", () => {
     expect(swatchCss({ color: "#123456", pattern: "solid" })).toBe("#123456");
     expect(swatchCss({ color: "#123456", pattern: "stripes" })).toContain("#123456");
+    expect(swatchStyle({ color: "#123456", pattern: "solid" })).toEqual({ backgroundColor: "#123456" });
+    expect(swatchStyle({ color: "#123456", pattern: "dots" })).toMatchObject({ backgroundColor: "#fff", backgroundSize: "6px 6px" });
   });
 
   it("bar percents scale to the largest value with a minimum sliver", () => {
