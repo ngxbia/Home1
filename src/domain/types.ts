@@ -43,6 +43,17 @@ export interface Territory {
   unMember: boolean;
 }
 
+/** A first-level subdivision (province, state, region…) a country can be split into. */
+export interface Subdivision {
+  /** ISO 3166-2 code where available ("NG-LA"), otherwise a Natural Earth admin-1 code. */
+  code: string;
+  /** The country it belongs to. */
+  iso3: Iso3;
+  name: string;
+  /** "State", "Province", "Region"… as published. */
+  type: string;
+}
+
 export type IndicatorValues = Partial<Record<CategoryKey, number>>;
 
 export interface DatasetMeta {
@@ -64,7 +75,10 @@ export interface Dataset {
   /** Territories in display order. */
   territories: Territory[];
   byCode: ReadonlyMap<Iso3, Territory>;
-  /** Indicator values per territory. A missing key means "no data", never zero. */
+  /** Subdivisions per country (only countries that can be split). */
+  subdivisions: ReadonlyMap<Iso3, readonly Subdivision[]>;
+  subByCode: ReadonlyMap<string, Subdivision>;
+  /** Indicator values per territory or subdivision code. A missing key means "no data", never zero. */
   values: ReadonlyMap<Iso3, IndicatorValues>;
 }
 
@@ -112,8 +126,13 @@ export interface Project {
   caption: string;
   /** Legend order (siblings are shown in this order under their parent). */
   groups: Group[];
-  /** Territory -> the polity that directly owns it. A territory belongs to at most one polity. */
+  /**
+   * Map unit -> the polity that directly owns it. A unit is a country, or one of its subdivisions
+   * when the country is split. Each unit belongs to at most one polity.
+   */
   members: Record<Iso3, string>;
+  /** Countries currently shown as their subdivisions (provinces, states…). */
+  split: Iso3[];
   categories: Record<CategoryKey, CategorySetting>;
   /** Category shown as the one-number summary on each legend row. */
   headline: CategoryKey;

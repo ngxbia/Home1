@@ -3,7 +3,9 @@ import {
   assign,
   clearGroup,
   deleteGroup,
+  mergeCountry,
   moveGroup,
+  splitCountry,
   renameGroup,
   setKind,
   setParent,
@@ -14,7 +16,7 @@ import {
   updateGroup,
 } from "../domain/project";
 import { pushRecent, toHex } from "../domain/color";
-import type { Aggregation, BenchMode, CategoryKey, Iso3, Pattern, PolityKind, Project } from "../domain/types";
+import type { Aggregation, BenchMode, CategoryKey, Dataset, Iso3, Pattern, PolityKind, Project } from "../domain/types";
 
 /**
  * Editor state = the user's Project plus transient UI state.
@@ -218,6 +220,19 @@ export function resolvedView(s: EditorState): AnalysisView {
   const v = s.ui.view;
   if (v.type === "group" && !s.project.groups.some((g) => g.id === v.gid)) return { type: "overview" };
   return v;
+}
+
+/** Show a country as its subdivisions (provinces, states…). */
+export function split(s: EditorState, ds: Dataset, iso3: Iso3): EditorState {
+  return withProject(s, splitCountry(s.project, ds, iso3));
+}
+
+/** Merge a split country back into one territory; a panel showing one of its subdivisions shows the country instead. */
+export function mergeBack(s: EditorState, ds: Dataset, iso3: Iso3): EditorState {
+  const next = withProject(s, mergeCountry(s.project, ds, iso3));
+  const v = next.ui.view;
+  if (v.type === "territory" && ds.subByCode.get(v.code)?.iso3 === iso3) return withUi(next, { view: { ...v, code: iso3 } });
+  return next;
 }
 
 export function setMode(s: EditorState, mode: Mode): EditorState {

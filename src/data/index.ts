@@ -6,10 +6,11 @@
  */
 import territoriesCsv from "../../data/territories/africa.csv?raw";
 import indicatorsCsv from "../../data/indicators/africa-placeholder.csv?raw";
+import subdivisionsCsv from "../../data/territories/africa-admin1.csv?raw";
 import meta from "../../data/indicators/africa-placeholder.meta.json";
 import worldJson from "../../data/indicators/world-benchmarks.json";
 import { buildDataset, parseWorldBenchmarks } from "../domain/dataset";
 import type { DatasetMeta } from "../domain/types";
 
-export const AFRICA = buildDataset(territoriesCsv, indicatorsCsv, meta as DatasetMeta);
+export const AFRICA = buildDataset(territoriesCsv, indicatorsCsv, meta as DatasetMeta, subdivisionsCsv);
 export const WORLD = parseWorldBenchmarks(worldJson);

@@ -2,7 +2,8 @@ import { aggregate, gdpPerCapita, scalar } from "./aggregate";
 import { scopeGdpPerCapita, scopeReference, worldGdpPerCapita } from "./benchmarks";
 import { AGG_LABELS, CATEGORIES } from "./categories";
 import { formatAgg, formatShare, formatUsd, formatValue } from "./format";
-import { enabledCategories, KIND_LABELS, membersOf, treeOrder } from "./project";
+import { enabledCategories, KIND_LABELS, membersOf, treeOrder, unitsOf } from "./project";
+import { unitName } from "./dataset";
 import type { Dataset, Project, WorldBenchmarks } from "./types";
 
 /**
@@ -33,7 +34,7 @@ export function groupStatsCsv(ds: Dataset, p: Project): string {
       g.name,
       KIND_LABELS[g.kind],
       g.parentId ? (byId.get(g.parentId)?.name ?? "") : "",
-      codes.length,
+      unitsOf(p, ds, g.id).length,
       ...cats.map((c) => {
         const r = aggregate(ds, codes, c, p.categories[c].agg);
         if (!r) return "";
@@ -127,7 +128,7 @@ export function commentaryPayload(ds: Dataset, world: WorldBenchmarks, p: Projec
       const pc = gdpPerCapita(ds, codes);
       if (pc) stats["GDP per capita"] = formatUsd(pc.value);
       const parent = g.parentId ? p.groups.find((x) => x.id === g.parentId)?.name : undefined;
-      return { polity: g.name, type: KIND_LABELS[g.kind], partOf: parent ?? null, territories: codes.map((c) => ds.byCode.get(c)?.name ?? c), stats };
+      return { polity: g.name, type: KIND_LABELS[g.kind], partOf: parent ?? null, territories: codes.map((c) => unitName(ds, c)), stats };
     }),
     context: {
       [ds.meta.scopeLabel]: {

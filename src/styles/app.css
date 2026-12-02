@@ -155,6 +155,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focu
 .geo .territory:hover { opacity: .82; }
 .geo .territory.active { stroke: var(--color-accent-900); stroke-width: 1.3; }
 .geo .territory:focus-visible { outline: none; stroke: var(--color-accent); stroke-width: 2.2; }
+.geo .country-outline { fill: none; stroke: var(--color-neutral-700); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
 .map-status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--color-neutral-500); pointer-events: none; }
 
 .ztools { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; }

@@ -1,6 +1,6 @@
 import { csvParse } from "d3-dsv";
 import { CATEGORY_ORDER } from "./categories";
-import type { Dataset, DatasetMeta, IndicatorValues, Iso3, Territory, WorldBenchmarks } from "./types";
+import type { Dataset, DatasetMeta, IndicatorValues, Iso3, Subdivision, Territory, WorldBenchmarks } from "./types";
 
 /**
  * Geometry and data are separate files joined by ISO codes at runtime.
@@ -65,11 +65,53 @@ export function parseIndicators(csv: string, known: ReadonlySet<Iso3>): Map<Iso3
   return out;
 }
 
-export function buildDataset(territoriesCsv: string, indicatorsCsv: string, meta: DatasetMeta): Dataset {
+/** Subdivisions CSV: code, iso3, name, type (extra columns ignored). Every iso3 must be a known territory. */
+export function parseSubdivisions(csv: string, known: ReadonlySet<Iso3>): Subdivision[] {
+  const rows = csvParse(csv);
+  for (const col of ["code", "iso3", "name"]) {
+    if (!rows.columns.includes(col)) throw new DatasetError(`subdivisions: missing column "${col}"`);
+  }
+  const seen = new Set<string>();
+  return rows.map((r, i) => {
+    const code = (r.code ?? "").trim();
+    const iso3 = (r.iso3 ?? "").trim();
+    if (!code) throw new DatasetError(`subdivisions row ${i + 2}: empty code`);
+    if (seen.has(code) || known.has(code)) throw new DatasetError(`subdivisions: duplicate code "${code}"`);
+    if (!known.has(iso3)) throw new DatasetError(`subdivisions row ${i + 2}: unknown territory "${iso3}"`);
+    seen.add(code);
+    return { code, iso3, name: (r.name ?? "").trim() || code, type: (r.type ?? "").trim() };
+  });
+}
+
+export function buildDataset(
+  territoriesCsv: string,
+  indicatorsCsv: string,
+  meta: DatasetMeta,
+  subdivisionsCsv?: string,
+): Dataset {
   const territories = parseTerritories(territoriesCsv);
   const byCode = new Map(territories.map((t) => [t.iso3, t] as const));
-  const values = parseIndicators(indicatorsCsv, new Set(byCode.keys()));
-  return { meta, territories, byCode, values };
+  const subs = subdivisionsCsv ? parseSubdivisions(subdivisionsCsv, new Set(byCode.keys())) : [];
+  const subdivisions = new Map<Iso3, Subdivision[]>();
+  for (const s of subs) {
+    const list = subdivisions.get(s.iso3);
+    if (list) list.push(s);
+    else subdivisions.set(s.iso3, [s]);
+  }
+  for (const [k, list] of subdivisions) if (list.length < 2) subdivisions.delete(k); // nothing to split into
+  const subByCode = new Map([...subdivisions.values()].flat().map((s) => [s.code, s] as const));
+  // Indicator rows may describe countries or subdivisions.
+  const values = parseIndicators(indicatorsCsv, new Set([...byCode.keys(), ...subByCode.keys()]));
+  return { meta, territories, byCode, subdivisions, subByCode, values };
+}
+
+/** Display name of a map unit: "Nigeria", or "Lagos (Nigeria)" for a subdivision. */
+export function unitName(ds: Dataset, code: Iso3, withCountry = true): string {
+  const t = ds.byCode.get(code);
+  if (t) return t.name;
+  const s = ds.subByCode.get(code);
+  if (!s) return code;
+  return withCountry ? `${s.name} (${ds.byCode.get(s.iso3)?.name ?? s.iso3})` : s.name;
 }
 
 export function parseWorldBenchmarks(json: unknown): WorldBenchmarks {

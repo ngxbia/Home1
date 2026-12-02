@@ -35,6 +35,11 @@ Analysts, students, journalists, policy and advisory teams who want to **sketch 
 - Deleting a confederation/union moves its members up a level; turning one into a plain polity does the same.
 - Compare and CSV list every polity in legend tree order (parents' columns include their members'); preset commentary compares top-level polities only.
 
+### Splitting countries into provinces
+- Right-click a country → **Split into N provinces/states/regions** (49 countries; not Western Sahara). Its subdivisions inherit its polity and are painted individually; the national border stays drawn on top.
+- Right-click a subdivision → **Merge back into {country}**. The country goes to whichever holds most of its subdivisions, counting "unassigned" as a contender.
+- Subdivisions have no figures yet: tooltips and the breakdown say so; a polity holding part of a country shows coverage ("4 of 6 with data"); holding all of it counts the whole country.
+
 ### Legend
 - Rows form a tree (indented under their confederation/union, which can be collapsed). New **Polity / Confederation / Union** buttons.
 - Drag a row onto another row to place it before that row (and into the same parent); drag onto the lower part of a confederation/union row to nest it inside.

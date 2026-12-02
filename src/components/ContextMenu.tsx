@@ -1,8 +1,9 @@
-import { PaintBucket, Search, X } from "lucide-react";
+import { Combine, PaintBucket, Search, Split, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { AFRICA } from "../data";
 import type { Iso3 } from "../domain/types";
-import { activeGroup, assignToActive, inspectTerritory, paintWithGroupOf, removeTerritory } from "../state/editor";
+import { unitName } from "../domain/dataset";
+import { activeGroup, assignToActive, inspectTerritory, mergeBack, paintWithGroupOf, removeTerritory, split } from "../state/editor";
 import { useEditor } from "../state/store";
 import { ic, Swatch } from "./common";
 
@@ -22,7 +23,10 @@ export function ContextMenu({ at, bounds, onClose }: { at: MenuAt; bounds: RefOb
   const gid = state.project.members[at.code];
   const g = state.project.groups.find((x) => x.id === gid);
   const act = activeGroup(state);
-  const name = AFRICA.byCode.get(at.code)?.name ?? at.code;
+  const name = unitName(AFRICA, at.code);
+  const subs = AFRICA.subdivisions.get(at.code);
+  const parent = AFRICA.subByCode.get(at.code);
+  const unitWord = (subs?.[0]?.type || "province").toLowerCase();
 
   // Keep the menu inside the map area.
   useLayoutEffect(() => {
@@ -74,7 +78,7 @@ export function ContextMenu({ at, bounds, onClose }: { at: MenuAt; bounds: RefOb
       </div>
       <button className="ci" role="menuitem" onClick={run(() => apply(inspectTerritory, at.code))}>
         <Search {...ic} />
-        Country breakdown
+        {parent ? "Breakdown" : "Country breakdown"}
       </button>
       {act && gid !== act.id && (
         <button className="ci" role="menuitem" onClick={run(() => apply(assignToActive, at.code))}>
@@ -92,6 +96,18 @@ export function ContextMenu({ at, bounds, onClose }: { at: MenuAt; bounds: RefOb
         <button className="ci" role="menuitem" onClick={run(() => apply(removeTerritory, at.code))}>
           <X {...ic} />
           Remove from {g.name}
+        </button>
+      )}
+      {subs && (
+        <button className="ci" role="menuitem" onClick={run(() => apply(split, AFRICA, at.code))}>
+          <Split {...ic} />
+          Split into {subs.length} {unitWord.endsWith("s") ? unitWord : `${unitWord}s`}
+        </button>
+      )}
+      {parent && (
+        <button className="ci" role="menuitem" onClick={run(() => apply(mergeBack, AFRICA, parent.iso3))}>
+          <Combine {...ic} />
+          Merge back into {AFRICA.byCode.get(parent.iso3)?.name ?? parent.iso3}
         </button>
       )}
     </div>

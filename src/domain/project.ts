@@ -39,6 +39,7 @@ export function defaultProject(): Project {
       { id: "g4", name: "Southern Africa", color: "#b5d9fd", pattern: "solid", kind: "polity", parentId: null },
     ],
     members,
+    split: [],
     categories: defaultCategories(),
     headline: "pop",
     bench: "both",
@@ -108,18 +109,93 @@ export function canNest(p: Project, gid: string, parentId: string | null): boole
   return !subtreeIds(p, gid).has(parentId);
 }
 
-/**
- * Every territory a polity stands for: its own plus those of all nested polities,
- * in dataset display order. This is what statistics aggregate, so nothing is double-counted.
- */
-export function membersOf(p: Project, ds: Dataset, gid: string): Iso3[] {
-  const ids = subtreeIds(p, gid);
-  return ds.territories.filter((t) => ids.has(p.members[t.iso3] ?? "")).map((t) => t.iso3);
+/* ---------- map units (countries, or their subdivisions when split) ---------- */
+
+/** Countries that are split and can be (have subdivisions in this dataset). */
+const splitSet = (p: Project, ds: Dataset) => new Set(p.split.filter((c) => ds.subdivisions.has(c)));
+
+/** Every unit currently on the map, in display order: each country, or its subdivisions if split. */
+export function mapUnits(p: Project, ds: Dataset): Iso3[] {
+  const split = splitSet(p, ds);
+  return ds.territories.flatMap((t) => (split.has(t.iso3) ? ds.subdivisions.get(t.iso3)!.map((s) => s.code) : [t.iso3]));
 }
 
-/** Territories a polity owns directly (not through nested polities). */
+/**
+ * Turns a set of map units into the codes statistics are computed over:
+ * a split country whose subdivisions are all in the set counts as the whole country;
+ * partial countries stay as subdivision codes, which have no data unless the dataset provides it.
+ */
+export function statCodes(ds: Dataset, units: readonly Iso3[]): Iso3[] {
+  const have = new Set(units);
+  const out: Iso3[] = [];
+  const done = new Set<Iso3>();
+  for (const u of units) {
+    const sub = ds.subByCode.get(u);
+    if (!sub) {
+      out.push(u);
+      continue;
+    }
+    if (done.has(sub.iso3)) continue;
+    const all = ds.subdivisions.get(sub.iso3) ?? [];
+    if (all.every((s) => have.has(s.code))) {
+      out.push(sub.iso3);
+      done.add(sub.iso3);
+    } else out.push(u);
+  }
+  return out;
+}
+
+/** Map units a polity owns directly (not through nested polities). */
 export function directMembersOf(p: Project, ds: Dataset, gid: string): Iso3[] {
-  return ds.territories.filter((t) => p.members[t.iso3] === gid).map((t) => t.iso3);
+  return mapUnits(p, ds).filter((u) => p.members[u] === gid);
+}
+
+/** Map units a polity stands for: its own plus those of all nested polities. */
+export function unitsOf(p: Project, ds: Dataset, gid: string): Iso3[] {
+  const ids = subtreeIds(p, gid);
+  return mapUnits(p, ds).filter((u) => ids.has(p.members[u] ?? ""));
+}
+
+/**
+ * The codes a polity's statistics aggregate over: every unit of the polity and its nested polities,
+ * with fully-held split countries counted as whole countries. Nothing is double-counted.
+ */
+export function membersOf(p: Project, ds: Dataset, gid: string): Iso3[] {
+  return statCodes(ds, unitsOf(p, ds, gid));
+}
+
+/** Split a country into its subdivisions; they inherit the country's polity. */
+export function splitCountry(p: Project, ds: Dataset, iso3: Iso3): Project {
+  const subs = ds.subdivisions.get(iso3);
+  if (!subs || p.split.includes(iso3)) return p;
+  const members = { ...p.members };
+  const owner = members[iso3];
+  delete members[iso3];
+  if (owner) for (const s of subs) members[s.code] = owner;
+  return { ...p, split: [...p.split, iso3], members };
+}
+
+/**
+ * Merge a split country back into one unit. It goes to whichever holds the most of its
+ * subdivisions, counting "unassigned" as a contender: if most were unassigned, the country is too.
+ * Ties go to a polity over "unassigned", then to the first in list order.
+ */
+export function mergeCountry(p: Project, ds: Dataset, iso3: Iso3): Project {
+  if (!p.split.includes(iso3)) return p;
+  const subs = ds.subdivisions.get(iso3) ?? [];
+  const members = { ...p.members };
+  const tally = new Map<string, number>();
+  let unassignedCount = 0;
+  for (const s of subs) {
+    const g = members[s.code];
+    if (g) tally.set(g, (tally.get(g) ?? 0) + 1);
+    else unassignedCount++;
+    delete members[s.code];
+  }
+  let best: string | null = null;
+  for (const [g, n] of tally) if (best === null || n > tally.get(best)!) best = g;
+  if (best && tally.get(best)! >= unassignedCount) members[iso3] = best;
+  return { ...p, split: p.split.filter((c) => c !== iso3), members };
 }
 
 /** How strongly a union tints its members toward its own colour. */
@@ -157,8 +233,9 @@ export function colorSource(p: Project, gid: string): { kind: "confederation" | 
   return { kind: parent.kind as "confederation" | "union", parent };
 }
 
+/** Map units not in any polity. */
 export function unassigned(p: Project, ds: Dataset): Iso3[] {
-  return ds.territories.filter((t) => !p.members[t.iso3]).map((t) => t.iso3);
+  return mapUnits(p, ds).filter((u) => !p.members[u]);
 }
 
 export const enabledCategories = (p: Project): CategoryKey[] => CATEGORY_ORDER.filter((k) => p.categories[k].on);
@@ -336,10 +413,17 @@ export function normalizeProject(raw: unknown, ds: Dataset): Project {
     }
   }
 
+  const split = Array.isArray(o.split)
+    ? [...new Set((o.split as unknown[]).filter((c): c is string => typeof c === "string" && ds.subdivisions.has(c)))]
+    : [];
+  const splitSet = new Set(split);
+  // A unit is valid if it is an unsplit country, or a subdivision of a split country.
+  const validUnit = (code: string) =>
+    (ds.byCode.has(code) && !splitSet.has(code)) || splitSet.has(ds.subByCode.get(code)?.iso3 ?? "");
   const members: Record<Iso3, string> = {};
   if (o.members && typeof o.members === "object") {
     for (const [code, gid] of Object.entries(o.members as Record<string, unknown>)) {
-      if (ds.byCode.has(code) && typeof gid === "string" && ids.has(gid)) members[code] = gid;
+      if (validUnit(code) && typeof gid === "string" && ids.has(gid)) members[code] = gid;
     }
   }
 
@@ -367,6 +451,7 @@ export function normalizeProject(raw: unknown, ds: Dataset): Project {
     caption: str(o.caption, base.caption),
     groups: Array.isArray(o.groups) ? groups : base.groups,
     members: Array.isArray(o.groups) ? members : base.members,
+    split: Array.isArray(o.groups) ? split : base.split,
     categories,
     headline,
     bench: BENCHES.includes(o.bench as BenchMode) ? (o.bench as BenchMode) : "both",

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultProject } from "../domain/project";
+import { africa } from "../test/fixtures";
 import type { EditorState } from "./editor";
 import {
   activeGroup,
@@ -10,6 +11,8 @@ import {
   deselect,
   initialUi,
   inspectTerritory,
+  mergeBack,
+  split,
   nest,
   newGroup,
   paintWithGroupOf,
@@ -154,6 +157,21 @@ describe("categories and headline", () => {
   it("cannot pick a disabled category as headline", () => {
     const s = toggleCategory(demo(), "gdp");
     expect(setHeadline(s, "gdp").project.headline).toBe("pop");
+  });
+});
+
+describe("split and merge", () => {
+  it("splits a country and merges it back, moving an open subdivision view to the country", () => {
+    const ds = africa();
+    let s = split(demo(), ds, "KEN");
+    expect(s.project.split).toEqual(["KEN"]);
+    const code = ds.subdivisions.get("KEN")![0]!.code;
+    expect(s.project.members[code]).toBe("g3");
+    s = inspectTerritory(s, code);
+    s = mergeBack(s, ds, "KEN");
+    expect(s.project.split).toEqual([]);
+    expect(s.project.members.KEN).toBe("g3");
+    expect(s.ui.view).toEqual({ type: "territory", code: "KEN" });
   });
 });
 

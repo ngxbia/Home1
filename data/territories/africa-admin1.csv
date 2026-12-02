@@ -1,0 +1,850 @@
+code,iso3,name,type,iso_3166_2,wikidata
+AO-BGO,AGO,Bengo,Province,AO-BGO,Q191299
+AO-BGU,AGO,Benguela,Province,AO-BGU,Q212786
+AO-BIE,AGO,Bié,Province,AO-BIE,Q213977
+AO-CAB,AGO,Cabinda,Province,AO-CAB,Q168787
+AO-CCU,AGO,Cuando Cubango,Province,AO-CCU,Q215268
+AO-CNO,AGO,Cuanza Norte,Province,AO-CNO,Q216834
+AO-CUS,AGO,Cuanza Sul,Province,AO-CUS,Q216998
+AO-CNN,AGO,Cunene,Province,AO-CNN,Q216987
+AO-HUA,AGO,Huambo,Province,AO-HUA,Q218848
+AO-HUI,AGO,Huíla,Province,AO-HUI,Q214572
+AO-LUA,AGO,Luanda,Province,AO-LUA,Q190066
+AO-LNO,AGO,Lunda Norte,Province,AO-LNO,Q214221
+AO-LSU,AGO,Lunda Sul,Province,AO-LSU,Q219648
+AO-MAL,AGO,Malanje,Province,AO-MAL,Q219072
+AO-MOX,AGO,Moxico,Province,AO-MOX,Q173988
+AO-NAM,AGO,Namibe,Province,AO-NAM,Q216819
+AO-UIG,AGO,Uíge,Province,AO-UIG,Q216972
+AO-ZAI,AGO,Zaire,Province,AO-ZAI,Q196674
+BI-BB,BDI,Bubanza,Province,BI-BB,Q460538
+BI-BM,BDI,Bujumbura Mairie,Province,BI-BM,Q1816580
+BI-BL,BDI,Bujumbura Rural,Province,BI-BL,Q645043
+BI-BR,BDI,Bururi,Province,BI-BR,Q431385
+BI-CA,BDI,Cankuzo,Province,BI-CA,Q645033
+BI-CI,BDI,Cibitoke,Province,BI-CI,Q505596
+BI-GI,BDI,Gitega,Province,BI-GI,Q720843
+BI-KR,BDI,Karuzi,Province,BI-KR,Q735463
+BI-KY,BDI,Kayanza,Province,BI-KY,Q720848
+BI-KI,BDI,Kirundo,Province,BI-KI,Q600840
+BI-MA,BDI,Makamba,Province,BI-MA,Q823740
+BI-MU,BDI,Muramvya,Province,BI-MU,Q671086
+BI-MY,BDI,Muyinga,Province,BI-MY,Q822571
+BI-MW,BDI,Mwaro,Province,BI-MW,Q847718
+BI-NG,BDI,Ngozi,Province,BI-NG,Q720852
+BI-RT,BDI,Rutana,Province,BI-RT,Q822566
+BI-RY,BDI,Ruyigi,Province,BI-RY,Q822578
+BJ-AL,BEN,Alibori,Department,BJ-AL,Q29165
+BJ-AK,BEN,Atakora,Department,BJ-AK,Q29154
+BJ-AQ,BEN,Atlantique,Department,BJ-AQ,Q29147
+BJ-BO,BEN,Borgou,Department,BJ-BO,Q29136
+BJ-CO,BEN,Collines,Department,BJ-CO,Q29141
+BJ-DO,BEN,Donga,Department,BJ-DO,Q29161
+BJ-KO,BEN,Kouffo,Department,BJ-KO,Q29173
+BJ-LI,BEN,Littoral,Department,BJ-LI,Q29158
+BJ-MO,BEN,Mono,Department,BJ-MO,Q29135
+BJ-OU,BEN,Ouémé,Department,BJ-OU,Q29169
+BJ-PL,BEN,Plateau,Department,BJ-PL,Q32108
+BJ-ZO,BEN,Zou,Department,BJ-ZO,Q29172
+BF-BAL,BFA,Balé,Province,BF-BAL,Q805913
+BF-BAM,BFA,Bam,Province,BF-BAM,Q620710
+BF-BAN,BFA,Banwa,Province,BF-BAN,Q674664
+BF-BAZ,BFA,Bazèga,Province,BF-BAZ,Q619764
+BF-BGR,BFA,Bougouriba,Province,BF-BGR,Q676641
+BF-BLG,BFA,Boulgou,Province,BF-BLG,Q895097
+BF-BLK,BFA,Boulkiemdé,Province,BF-BLK,Q895102
+BF-COM,BFA,Comoé,Province,BF-COM,Q1074496
+BF-GAN,BFA,Ganzourgou,Province,BF-GAN,Q182889
+BF-GNA,BFA,Gnagna,Province,BF-GNA,Q1074144
+BF-GOU,BFA,Gourma,Province,BF-GOU,Q432317
+BF-HOU,BFA,Houet,Province,BF-HOU,Q1074161
+BF-IOB,BFA,Ioba,Province,BF-IOB,Q1074154
+BF-KAD,BFA,Kadiogo,Province,BF-KAD,Q1074530
+BF-KEN,BFA,Kénédougou,Province,BF-KEN,Q1150901
+BF-KMD,BFA,Komondjari,Province,BF-KMD,Q1074479
+BF-KMP,BFA,Kompienga,Province,BF-KMP,Q1142059
+BF-KOS,BFA,Kossi,Province,BF-KOS,Q1074485
+BF-KOP,BFA,Koulpélogo,Province,BF-KOP,Q934923
+BF-KOT,BFA,Kouritenga,Province,BF-KOT,Q1141767
+BF-KOW,BFA,Kourwéogo,Province,BF-KOW,Q661376
+BF-LER,BFA,Léraba,Province,BF-LER,Q977607
+BF-LOR,BFA,Loroum,Province,BF-LOR,Q1142054
+BF-MOU,BFA,Mouhoun,Province,BF-MOU,Q1142050
+BF-NAO,BFA,Nahouri,Province,BF-NAO,Q1142003
+BF-NAM,BFA,Namentenga,Province,BF-NAM,Q1142044
+BF-NAY,BFA,Nayala,Province,BF-NAY,Q1141776
+BF-NOU,BFA,Noumbiel,Province,BF-NOU,Q646647
+BF-OUB,BFA,Oubritenga,Province,BF-OUB,Q1142026
+BF-OUD,BFA,Oudalan,Province,BF-OUD,Q514173
+BF-PAS,BFA,Passoré,Province,BF-PAS,Q1142008
+BF-PON,BFA,Poni,Province,BF-PON,Q953657
+BF-SNG,BFA,Sanguié,Province,BF-SNG,Q1142014
+BF-SMT,BFA,Sanmatenga,Province,BF-SMT,Q1142039
+BF-SEN,BFA,Séno,Province,BF-SEN,Q1061214
+BF-SIS,BFA,Sissili,Province,BF-SIS,Q964281
+BF-SOM,BFA,Soum,Province,BF-SOM,Q385973
+BF-SOR,BFA,Sourou,Province,BF-SOR,Q558703
+BF-TAP,BFA,Tapoa,Province,BF-TAP,Q621983
+BF-TUI,BFA,Tuy,Province,BF-TUI,Q627844
+BF-YAG,BFA,Yagha,Province,BF-YAG,Q1074466
+BF-YAT,BFA,Yatenga,Province,BF-YAT,Q1074521
+BF-ZIR,BFA,Ziro,Province,BF-ZIR,Q206019
+BF-ZON,BFA,Zondoma,Province,BF-ZON,Q219859
+BF-ZOU,BFA,Zoundwéogo,Province,BF-ZOU,Q227059
+BW-CE,BWA,Central,District,BW-CE,Q57525
+BW-FR,BWA,Francistown,City,BW-FR,Q165422
+BW-GA,BWA,Gaborone,City,BW-GA,Q3919
+BW-GH,BWA,Ghanzi,District,BW-GH,Q57571
+BW-JW,BWA,Jwaneng,Town,BW-JW,Q165954
+BW-KG,BWA,Kgalagadi,District,BW-KG,Q57581
+BW-KL,BWA,Kgatleng,District,BW-KL,Q57593
+BW-KW,BWA,Kweneng,District,BW-KW,Q57599
+BW-LO,BWA,Lobatse,Town,BW-LO,Q165768
+BW-NE,BWA,North-East,District,BW-NE,Q57636
+BW-NW,BWA,North-West,District,BW-NW,Q57617
+BW-SP,BWA,Selebi-Phikwe,Town,BW-SP,Q141263
+BW-SE,BWA,South-East,District,BW-SE,Q57695
+BW-SO,BWA,Southern,District,BW-SO,Q57609
+BW-ST,BWA,Sowa,Township,BW-ST,Q141310
+CF-BB,CAF,Bamingui-Bangoran,Prefecture,CF-BB,Q741025
+CF-BGF,CAF,Bangui,Autonomous Commune,CF-BGF,Q3832
+CF-BK,CAF,Basse-Kotto,Prefecture,CF-BK,Q810484
+CF-HM,CAF,Haut-Mbomou,Prefecture,CF-HM,Q848578
+CF-HK,CAF,Haute-Kotto,Prefecture,CF-HK,Q848596
+CF-KG,CAF,Kémo,Prefecture,CF-KG,Q848572
+CF-LB,CAF,Lobaye,Prefecture,CF-LB,Q821037
+CF-HS,CAF,Mambéré-Kadéï,Prefecture,CF-HS,Q848567
+CF-MB,CAF,Mbomou,Prefecture,CF-MB,Q848582
+CF-KB,CAF,Nana-Grébizi,Economic Prefecture,CF-KB,Q856227
+CF-NM,CAF,Nana-Mambéré,Prefecture,CF-NM,Q742455
+CF-MP,CAF,Ombella-M'Poko,Prefecture,CF-MP,Q378970
+CF-UK,CAF,Ouaka,Prefecture,CF-UK,Q848560
+CF-AC,CAF,Ouham,Prefecture,CF-AC,Q726620
+CF-OP,CAF,Ouham-Pendé,Prefecture,CF-OP,Q848591
+CF-SE,CAF,Sangha-Mbaéré,Economic Prefecture,CF-SE,Q856237
+CF-VK,CAF,Vakaga,Prefecture,CF-VK,Q848585
+CI-16,CIV,Agnéby,Department,CI-16,Q395166
+CI-17,CIV,Bafing,Region,CI-17,Q799800
+CI-09,CIV,Bas-Sassandra,Department,CI-09,Q809733
+CI-05,CIV,Comoé,Department,CI-05,Q1074496
+CI-10,CIV,Denguélé,Region,CI-10,Q729010
+CI-06,CIV,Dix-Huit Montagnes,Department,CI-06,Q820486
+CI-18,CIV,Fromager,Region,CI-18,Q818774
+CI-02,CIV,Haut-Sassandra,Department,CI-02,Q845709
+CI-07,CIV,Lacs,Department,CI-07,Q845706
+CI-01,CIV,Lagunes,Department,CI-01,Q639491
+CI-12,CIV,Marahoué,Department,CI-12,Q839083
+CI-19,CIV,Moyen-Cavally,Department,CI-19,Q842499
+CI-11,CIV,N'zi-Comoé,Department,CI-11,Q842491
+CI-03,CIV,Savanes,Department,CI-03,Q853460
+CI-15,CIV,Sud-Bandama,Department,CI-15,Q845713
+CI-13,CIV,Sud-Comoé,Region,CI-13,Q842495
+CI-04,CIV,Vallée du Bandama,Region,CI-04,Q845721
+CI-14,CIV,Worodougou,Region,CI-14,Q846056
+CI-08,CIV,Zanzan,Region,CI-08,Q147081
+CM-AD,CMR,Adamawa,Province,CM-AD,Q351514
+CM-CE,CMR,Centre,Province,CM-CE,Q739951
+CM-ES,CMR,East,Province,CM-ES,Q845168
+CM-EN,CMR,Far North,Province,CM-EN,Q823976
+CM-LT,CMR,Littoral,Province,CM-LT,Q845172
+CM-NO,CMR,North,Province,CM-NO,Q502341
+CM-NW,CMR,Northwest,Province,CM-NW,Q823946
+CM-SU,CMR,South,Province,CM-SU,Q857122
+CM-SW,CMR,Southwest,Province,CM-SW,Q607499
+CM-OU,CMR,West,Province,CM-OU,Q165784
+CD-BN,COD,Bandundu,Province,CD-BN,Q671442
+CD-EQ,COD,Équateur,Province,CD-EQ,Q988104
+CD-KW,COD,Kasaï-Occidental,Province,CD-KW,Q130576
+CD-KE,COD,Kasaï-Oriental,Province,CD-KE,Q80953
+CD-KA,COD,Katanga,Province,CD-KA,Q217242
+CD-KN,COD,Kinshasa,Neutral City,CD-KN,Q3838
+CD-BC,COD,Kongo Central,Province,CD-BC,Q1043494
+CD-MA,COD,Maniema,Province,CD-MA,Q130566
+CD-NK,COD,North Kivu,Province,CD-NK,Q130625
+CD-OR,COD,Orientale,Province,CD-OR,Q831370
+CD-SK,COD,South Kivu,Province,CD-SK,Q488326
+CG-11,COG,Bouenza,Region,CG-11,Q827015
+CG-BZV,COG,Brazzaville,Region,CG-BZV,Q3844
+CG-8,COG,Cuvette,Region,CG-8,Q780884
+CG-15,COG,Cuvette-Ouest,Region,CG-15,Q125711
+CG-5,COG,Kouilou,Region,CG-5,Q855327
+CG-2,COG,Lékoumou,Region,CG-2,Q862753
+CG-7,COG,Likouala,Region,CG-7,Q863554
+CG-9,COG,Niari,Region,CG-9,Q969317
+CG-14,COG,Plateaux,Region,CG-14,Q765370
+CG-16,COG,Pointe-Noire,Region,CG-16,Q7208306
+CG-12,COG,Pool,Region,CG-12,Q864647
+CG-13,COG,Sangha,Region,CG-13,Q775410
+DJ-AS,DJI,Ali Sabieh,Region,DJ-AS,Q821008
+DJ-AR,DJI,Arta,Region,DJ-AR,Q705941
+DJ-DI,DJI,Dikhil,Region,DJ-DI,Q283979
+DJ-DJ,DJI,Djibouti,City,DJ-DJ,Q3604
+DJ-OB,DJI,Obock,Region,DJ-OB,Q844929
+DJ-TA,DJI,Tadjourah,Region,DJ-TA,Q645896
+DZ-01,DZA,Adrar,Province,DZ-01,Q188166
+DZ-44,DZA,Aïn Defla,Province,DZ-44,Q168953
+DZ-46,DZA,Aïn Témouchent,Province,DZ-46,Q233670
+DZ-16,DZA,Algiers,Province,DZ-16,Q141026
+DZ-23,DZA,Annaba,Province,DZ-23,Q213944
+DZ-05,DZA,Batna,Province,DZ-05,Q215452
+DZ-08,DZA,Béchar,Province,DZ-08,Q215467
+DZ-06,DZA,Béjaïa,Province,DZ-06,Q233665
+DZ-07,DZA,Biskra,Province,DZ-07,Q458402
+DZ-09,DZA,Blida,Province,DZ-09,Q233637
+DZ-34,DZA,Bordj Bou Arréridj,Province,DZ-34,Q266411
+DZ-10,DZA,Bouïra,Province,DZ-10,Q233655
+DZ-35,DZA,Boumerdès,Province,DZ-35,Q236752
+DZ-02,DZA,Chlef,Province,DZ-02,Q231752
+DZ-25,DZA,Constantine,Province,DZ-25,Q232043
+DZ-17,DZA,Djelfa,Province,DZ-17,Q233233
+DZ-32,DZA,El Bayadh,Province,DZ-32,Q235703
+DZ-39,DZA,El Oued,Province,DZ-39,Q233651
+DZ-36,DZA,El Tarf,Province,DZ-36,Q236788
+DZ-47,DZA,Ghardaïa,Province,DZ-47,Q17601
+DZ-24,DZA,Guelma,Province,DZ-24,Q235727
+DZ-33,DZA,Illizi,Province,DZ-33,Q233659
+DZ-18,DZA,Jijel,Province,DZ-18,Q235718
+DZ-40,DZA,Khenchela,Province,DZ-40,Q213950
+DZ-03,DZA,Laghouat,Province,DZ-03,Q231748
+DZ-28,DZA,M'Sila,Province,DZ-28,Q240870
+DZ-29,DZA,Mascara,Province,DZ-29,Q236776
+DZ-26,DZA,Médéa,Province,DZ-26,Q235810
+DZ-43,DZA,Mila,Province,DZ-43,Q235723
+DZ-27,DZA,Mostaganem,Province,DZ-27,Q221445
+DZ-45,DZA,Naama,Province,DZ-45,Q233675
+DZ-31,DZA,Oran,Province,DZ-31,Q231331
+DZ-30,DZA,Ouargla,Province,DZ-30,Q235709
+DZ-04,DZA,Oum El Bouaghi,Province,DZ-04,Q235705
+DZ-48,DZA,Relizane,Province,DZ-48,Q236758
+DZ-20,DZA,Saïda,Province,DZ-20,Q233640
+DZ-19,DZA,Sétif,Province,DZ-19,Q237164
+DZ-22,DZA,Sidi Bel Abbès,Province,DZ-22,Q235714
+DZ-21,DZA,Skikda,Province,DZ-21,Q234227
+DZ-41,DZA,Souk Ahras,Province,DZ-41,Q236772
+DZ-11,DZA,Tamanghasset,Province,DZ-11,Q229467
+DZ-12,DZA,Tébessa,Province,DZ-12,Q267224
+DZ-14,DZA,Tiaret,Province,DZ-14,Q233258
+DZ-37,DZA,Tindouf,Province,DZ-37,Q231151
+DZ-42,DZA,Tipasa,Province,DZ-42,Q235814
+DZ-38,DZA,Tissemsilt,Province,DZ-38,Q235805
+DZ-15,DZA,Tizi Ouzou,Province,DZ-15,Q233645
+DZ-13,DZA,Tlemcen,Province,DZ-13,Q233632
+EG-SHR,EGY,Al Sharqia,Governorate,EG-SHR,Q31074
+EG-ALX,EGY,Alexandria,Governorate,EG-ALX,Q29943
+EG-ASN,EGY,Aswan,Governorate,EG-ASN,Q29937
+EG-AST,EGY,Asyut,Governorate,EG-AST,Q29965
+EG-BH,EGY,Beheira,Governorate,EG-BH,Q30630
+EG-BNS,EGY,Beni Suef,Governorate,EG-BNS,Q30683
+EG-C,EGY,Cairo,Governorate,EG-C,Q30805
+EG-DK,EGY,Dakahlia,Governorate,EG-DK,Q31068
+EG-DT,EGY,Damietta,Governorate,EG-DT,Q30644
+EG-FYM,EGY,Faiyum,Governorate,EG-FYM,Q30656
+EG-GH,EGY,Gharbia,Governorate,EG-GH,Q30835
+EG-GZ,EGY,Giza,Governorate,EG-GZ,Q30832
+EG-IS,EGY,Ismailia,Governorate,EG-IS,Q31067
+EG-KFS,EGY,Kafr el-Sheikh,Governorate,EG-KFS,Q30946
+EG-LX,EGY,Luxor,Governorate,EG-LX,Q30797
+EG-MT,EGY,Matrouh,Governorate,EG-MT,Q30682
+EG-MN,EGY,Minya,Governorate,EG-MN,Q30675
+EG-MNF,EGY,Monufia,Governorate,EG-MNF,Q30786
+EG-WAD,EGY,New Valley,Governorate,EG-WAD,Q30650
+EG-SIN,EGY,North Sinai,Governorate,EG-SIN,Q30662
+EG-PTS,EGY,Port Said,Governorate,EG-PTS,Q31079
+EG-KB,EGY,Qalyubia,Governorate,EG-KB,Q31075
+EG-KN,EGY,Qena,Governorate,EG-KN,Q31065
+EG-BA,EGY,Red Sea,Governorate,EG-BA,Q30831
+EG-SHG,EGY,Sohag,Governorate,EG-SHG,Q30669
+EG-JS,EGY,South Sinai,Governorate,EG-JS,Q30815
+EG-SUZ,EGY,Suez,Governorate,EG-SUZ,Q31070
+ER-AN,ERI,Anseba,Region,ER-AN,Q569468
+ER-DU,ERI,Debub,Region,ER-DU,Q27728
+ER-GB,ERI,Gash-Barka,Region,ER-GB,Q873012
+ER-MA,ERI,Maekel,Region,ER-MA,Q27710
+ER-SK,ERI,Northern Red Sea,Region,ER-SK,Q27910
+ER-DK,ERI,Southern Red Sea,Region,ER-DK,Q27928
+ET-AA,ETH,Addis Ababa,Administrative State,ET-AA,Q3624
+ET-AF,ETH,Afar,Administrative State,ET-AF,Q193494
+ET-AM,ETH,Amhara,Administrative State,ET-AM,Q203009
+ET-BE,ETH,Benishangul-Gumuz,Administrative State,ET-BE,Q207635
+ET-DD,ETH,Dire Dawa,Administrative State,ET-DD,Q193486
+ET-GA,ETH,Gambela,Administrative State,ET-GA,Q207638
+ET-HA,ETH,Harari,Administrative State,ET-HA,Q1033855
+ET-OR,ETH,Oromia,Administrative State,ET-OR,Q202107
+ET-SO,ETH,Somali,Administrative State,ET-SO,Q202800
+ET-SN,ETH,Southern Nations,Administrative State,ET-SN,Q203193
+ET-TI,ETH,Tigray,Administrative State,ET-TI,Q200127
+GA-1,GAB,Estuaire,Province,GA-1,Q281109
+GA-2,GAB,Haut-Ogooué,Province,GA-2,Q654438
+GA-3,GAB,Moyen-Ogooué,Province,GA-3,Q590802
+GA-4,GAB,Ngounié,Province,GA-4,Q823774
+GA-5,GAB,Nyanga,Province,GA-5,Q846017
+GA-6,GAB,Ogooué-Ivindo,Province,GA-6,Q823822
+GA-7,GAB,Ogooué-Lolo,Province,GA-7,Q823762
+GA-8,GAB,Ogooué-Maritime,Province,GA-8,Q823751
+GA-9,GAB,Woleu-Ntem,Province,GA-9,Q823800
+GH-AH,GHA,Ashanti,Region,GH-AH,Q398417
+GH-BA,GHA,Brong-Ahafo,Region,GH-BA,Q397737
+GH-CP,GHA,Central,Region,GH-CP,Q846323
+GH-EP,GHA,Eastern,Region,GH-EP,Q405670
+GH-AA,GHA,Greater Accra,Region,GH-AA,Q431729
+GH-NP,GHA,Northern,Region,GH-NP,Q502215
+GH-UE,GHA,Upper East,Region,GH-UE,Q712828
+GH-UW,GHA,Upper West,Region,GH-UW,Q715805
+GH-TV,GHA,Volta,Region,GH-TV,Q712832
+GH-WP,GHA,Western,Region,GH-WP,Q870155
+GN-BE,GIN,Beyla,Prefecture,GN-BE,Q853169
+GN-BF,GIN,Boffa,Prefecture,GN-BF,Q890340
+GN-BK,GIN,Boké,Prefecture,GN-BK,Q862611
+GN-C,GIN,Conakry,Administrative Zone,GN-C,Q3733
+GN-CO,GIN,Coyah,Prefecture,GN-CO,Q616816
+GN-DB,GIN,Dabola,Prefecture,GN-DB,Q1156587
+GN-DL,GIN,Dalaba,Prefecture,GN-DL,Q623302
+GN-DI,GIN,Dinguiraye,Prefecture,GN-DI,Q1226479
+GN-DU,GIN,Dubréka,Prefecture,GN-DU,Q1263263
+GN-FA,GIN,Faranah,Prefecture,GN-FA,Q870166
+GN-FO,GIN,Forécariah,Prefecture,GN-FO,Q1439329
+GN-FR,GIN,Fria,Prefecture,GN-FR,Q1456055
+GN-GA,GIN,Gaoual,Prefecture,GN-GA,Q614669
+GN-GU,GIN,Guéckédou,Prefecture,GN-GU,Q623142
+GN-K,GIN,Kankan,Prefecture,GN-K,Q870191
+GN-KE,GIN,Kérouané,Prefecture,GN-KE,Q962654
+GN-KD,GIN,Kindia,Prefecture,GN-KD,Q868520
+GN-KS,GIN,Kissidougou,Prefecture,GN-KS,Q1470920
+GN-KB,GIN,Koubia,Prefecture,GN-KB,Q623409
+GN-KN,GIN,Koundara,Prefecture,GN-KN,Q1781312
+GN-KO,GIN,Kouroussa,Prefecture,GN-KO,Q1471573
+GN-LA,GIN,Labé,Prefecture,GN-LA,Q1781303
+GN-LE,GIN,Lélouma,Prefecture,GN-LE,Q253661
+GN-LO,GIN,Lola,Prefecture,GN-LO,Q623145
+GN-MC,GIN,Macenta,Prefecture,GN-MC,Q949332
+GN-ML,GIN,Mali,Prefecture,GN-ML,Q1781017
+GN-MM,GIN,Mamou,Prefecture,GN-MM,Q623295
+GN-MD,GIN,Mandiana,Prefecture,GN-MD,Q1470878
+GN-NZ,GIN,Nzérékoré,Prefecture,GN-NZ,Q1471203
+GN-PI,GIN,Pita,Prefecture,GN-PI,Q736507
+GN-SI,GIN,Siguiri,Prefecture,GN-SI,Q1780649
+GN-TE,GIN,Télimélé,Prefecture,GN-TE,Q922545
+GN-TO,GIN,Tougué,Prefecture,GN-TO,Q1432094
+GN-YO,GIN,Yomou,Prefecture,GN-YO,Q623139
+GM-B,GMB,Banjul,Independent City,GM-B,Q3726
+GM-M,GMB,Central River,Division,GM-M,Q824431
+GM-L,GMB,Lower River,Division,GM-L,Q824421
+GM-N,GMB,North Bank,Division,GM-N,Q846161
+GM-U,GMB,Upper River,Division,GM-U,Q824373
+GM-W,GMB,West Coast,Division,GM-W,Q846158
+GW-BA,GNB,Bafatá,Region,GW-BA,Q799791
+GW-BM,GNB,Biombo,Region,GW-BM,Q872228
+GW-BS,GNB,Bissau,Autonomous Sector,GW-BS,Q3739
+GW-BL,GNB,Bolama,Region,GW-BL,Q151909
+GW-CA,GNB,Cacheu,Region,GW-CA,Q780838
+GW-GA,GNB,Gabú,Region,GW-GA,Q872212
+GW-OI,GNB,Oio,Region,GW-OI,Q853991
+GW-QU,GNB,Quinara,Region,GW-QU,Q862617
+GW-TO,GNB,Tombali,Region,GW-TO,Q1047255
+GQ-BN,GNQ,Bioko Norte,Province,GQ-BN,Q845834
+GQ-BS,GNQ,Bioko Sur,Province,GQ-BS,Q845817
+GQ-CS,GNQ,Centro Sur,Province,GQ-CS,Q845823
+GQ-KN,GNQ,Kié-Ntem,Province,GQ-KN,Q853393
+GQ-LI,GNQ,Litoral,Province,GQ-LI,Q203873
+GQ-WN,GNQ,Wele-Nzas,Province,GQ-WN,Q853400
+KE-200,KEN,Central,Province,KE-200,Q318666
+KE-300,KEN,Coast,Province,KE-300,Q185371
+KE-400,KEN,Eastern,National Capital Area,KE-400,Q328493
+KE-110,KEN,Nairobi,National Capital Area,KE-110,Q3870
+KE-500,KEN,North Eastern,Province,KE-500,Q390213
+KE-600,KEN,Nyanza,Province,KE-600,Q38589
+KE-700,KEN,Rift Valley,Province,KE-700,Q38587
+KE-800,KEN,Western,Province,KE-800,Q38585
+LR-BM,LBR,Bomi,County,LR-BM,Q844127
+LR-BG,LBR,Bong,County,LR-BG,Q877578
+LBR-1459,LBR,Gbarpolu,County,,Q592251
+LR-GB,LBR,Grand Bassa,County,LR-GB,Q1047895
+LR-CM,LBR,Grand Cape Mount,County,LR-CM,Q1047921
+LR-GG,LBR,Grand Gedeh,County,LR-GG,Q950841
+LR-GK,LBR,Grand Kru,County,LR-GK,Q574952
+LR-LO,LBR,Lofa,County,LR-LO,Q870130
+LR-MG,LBR,Margibi,County,LR-MG,Q1052737
+LR-MY,LBR,Maryland,County,LR-MY,Q870138
+LR-MO,LBR,Montserrado,County,LR-MO,Q862608
+LR-NI,LBR,Nimba,County,LR-NI,Q868497
+LR-RI,LBR,River Cess,County,LR-RI,Q955095
+LBR-1458,LBR,River Gee,County,,Q1047875
+LR-SI,LBR,Sinoe,County,LR-SI,Q1043644
+LY-AJ,LBY,Ajdabiya,Municipality|Governarate,LY-AJ,Q1640928
+LY-QB,LBY,Al Qubbah,Municipality|Governarate,LY-QB,
+LY-WS,LBY,Ash Shati,Municipality|Governarate,LY-WS,
+LY-BA,LBY,Benghazi,Municipality|Governarate,LY-BA,Q40816
+LY-BU,LBY,Butnan,Municipality|Governarate,LY-BU,Q25931
+LY-GD,LBY,Ghadames,Municipality|Governarate,LY-GD,
+LY-GT,LBY,Ghat,Municipality|Governarate,LY-GT,Q48236
+LY-JA,LBY,Jabal al Akhdar,Municipality|Governarate,LY-JA,Q32841
+LY-JI,LBY,Jafara,Municipality|Governarate,LY-JI,Q329060
+LY-JU,LBY,Jufra,Municipality|Governarate,LY-JU,Q48247
+LY-KF,LBY,Kufra,Municipality|Governarate,LY-KF,Q48200
+LY-MJ,LBY,Marj,Municipality|Governarate,LY-MJ,Q26023
+LY-MI,LBY,Misrata,Municipality|Governarate,LY-MI,Q32845
+LY-MZ,LBY,Mizdah,Municipality|Governarate,LY-MZ,
+LY-MB,LBY,Murqub,Municipality|Governarate,LY-MB,Q209778
+LY-MQ,LBY,Murzuq,Municipality|Governarate,LY-MQ,Q48239
+LY-NQ,LBY,Nuqat al Khams,Municipality|Governarate,LY-NQ,Q26161
+LY-SB,LBY,Sabha,Municipality|Governarate,LY-SB,Q26132
+LY-SR,LBY,Sirte,Municipality|Governarate,LY-SR,Q26417
+LY-TN,LBY,Tripoli District,Municipality|Governarate,LY-TN,
+LY-WD,LBY,Wadi al Hayaa,Municipality|Governarate,LY-WD,Q48233
+LY-ZA,LBY,Zawiya,Municipality|Governarate,LY-ZA,Q26153
+LS-D,LSO,Berea,District,LS-D,Q737086
+LS-B,LSO,Butha-Buthe,District,LS-B,Q535632
+LS-C,LSO,Leribe,District,LS-C,Q819987
+LS-E,LSO,Mafeteng,District,LS-E,Q817342
+LS-A,LSO,Maseru,District,LS-A,Q844921
+LS-F,LSO,Mohale's Hoek,District,LS-F,Q839074
+LS-J,LSO,Mokhotlong,District,LS-J,Q817340
+LS-H,LSO,Qacha's Nek,District,LS-H,Q850423
+LS-G,LSO,Quthing,District,LS-G,Q839060
+LS-K,LSO,Thaba-Tseka,District,LS-K,Q817327
+MA-09,MAR,Chaouia-Ouardigha,Region,MA-09,Q390331
+MA-10,MAR,Doukkala Abda,Region,MA-10,Q390366
+MA-05,MAR,Fès-méknas-boulmane,Region,MA-05,Q648249
+MA-02,MAR,Gharb-Chrarda-Béni Hssen,Region,MA-02,Q477968
+MA-08,MAR,Grand Casablanca,Region,MA-08,Q478222
+MA-14,MAR,Guelmim-Es Semara,Region,MA-14,Q529796
+MA-15,MAR,Laâyoune-Boujdour-Sakia El Hamra,Region,MA-15,Q818739
+MA-11,MAR,Marrakesh-Tensift-El Haouz,Region,MA-11,Q477940
+MA-06,MAR,Meknès-Tafilalet,Region,MA-06,Q497006
+MA-04,MAR,Oriental,Region,MA-04,Q648160
+MA-16,MAR,Oued Ed-Dahab,Region,MA-16,Q2410368
+MA-07,MAR,Rabat-Salé-Zemmour-Zaër,Region,MA-07,Q477961
+MA-13,MAR,Suss-Massa-Draa,Region,MA-13,Q264529
+MA-12,MAR,Tadla-Azilal,Region,MA-12,Q477942
+MA-01,MAR,Tangier-Tetouan,Region,MA-01,Q389777
+MA-03,MAR,Taza-Al Hoceïma-Taounate,Region,MA-03,Q818390
+MDG-5861,MDG,Amoron'i Mania,Autonomous Province,,
+MDG-5864,MDG,Androy,Autonomous Province,,
+MDG-5865,MDG,Anosy,Autonomous Province,,
+MDG-5862,MDG,Antananarivo,Autonomous Province,,Q489821
+MDG-5871,MDG,Antananarivo,Autonomous Province,,Q489821
+MDG-5881,MDG,Antananarivo,Autonomous Province,,Q489821
+MDG-5875,MDG,Antananarivo,Autonomous Province,,Q489821
+MDG-5866,MDG,Atsimo-Andrefana,Autonomous Province,,
+MDG-5867,MDG,Atsimo-Atsinanana,Autonomous Province,,
+MDG-5869,MDG,Betsiboka,Autonomous Province,,
+MDG-5870,MDG,Boeny,Autonomous Province,,
+MDG-5872,MDG,Diana,Autonomous Province,,
+MDG-5873,MDG,Haute Matsiatra,Autonomous Province,,
+MDG-5874,MDG,Ihorombe,Autonomous Province,,
+MDG-5876,MDG,Melaky,Autonomous Province,,
+MDG-5878,MDG,Menabe,Autonomous Province,,
+MDG-5879,MDG,Sava,Autonomous Province,,
+MDG-5880,MDG,Sofia,Autonomous Province,,
+MDG-5863,MDG,Toamasina,Autonomous Province,,Q639418
+MDG-5868,MDG,Toamasina,Autonomous Province,,Q639418
+MDG-5860,MDG,Toamasina,Autonomous Province,,Q639418
+MDG-5882,MDG,Vatovavy-Fitovinany,Autonomous Province,,
+ML-BKO,MLI,Bamako,District,ML-BKO,Q3703
+ML-7,MLI,Gao,Region,ML-7,Q332392
+ML-1,MLI,Kayes,Region,ML-1,Q332113
+ML-8,MLI,Kidal,Region,ML-8,Q338988
+ML-2,MLI,Koulikoro,Region,ML-2,Q287789
+ML-5,MLI,Mopti,Region,ML-5,Q214155
+ML-4,MLI,Ségou,Region,ML-4,Q656845
+ML-6,MLI,Tombouctou,Region,ML-6,Q339462
+ML-3,MLI,Wassoulou,Region,ML-3,Q461298
+MZ-P,MOZ,Cabo Delgado,Province,MZ-P,Q466538
+MZ-G,MOZ,Gaza,Province,MZ-G,Q466526
+MZ-I,MOZ,Inhambane,Province,MZ-I,Q466547
+MZ-B,MOZ,Manica,Province,MZ-B,Q622792
+MOZ-1927,MOZ,Maputo,Province,,Q379658
+MOZ-5854,MOZ,Maputo,Province,,Q3889
+MZ-N,MOZ,Nampula,Province,MZ-N,Q622794
+MZ-A,MOZ,Niassa,Province,MZ-A,Q622799
+MZ-S,MOZ,Sofala,Province,MZ-S,Q622801
+MZ-T,MOZ,Tete,Province,MZ-T,Q605787
+MZ-Q,MOZ,Zambezia,Province,MZ-Q,Q622803
+MR-07,MRT,Adrar,Region,MR-07,Q366626
+MR-03,MRT,Assaba,Region,MR-03,Q738546
+MR-05,MRT,Brakna,Region,MR-05,Q12632
+MR-08,MRT,Dakhlet Nouadhibou,Region,MR-08,Q859573
+MR-04,MRT,Gorgol,Region,MR-04,Q859831
+MR-10,MRT,Guidimaka,Region,MR-10,Q768119
+MR-01,MRT,Hodh Ech Chargui,Region,MR-01,Q12621
+MR-02,MRT,Hodh El Gharbi,Region,MR-02,Q850435
+MR-12,MRT,Inchiri,Region,MR-12,Q850022
+MR-NKC,MRT,Nouakchott,District,MR-NKC,Q3688
+MR-09,MRT,Tagant,Region,MR-09,Q843903
+MR-11,MRT,Tiris Zemmour,Region,MR-11,Q859567
+MR-06,MRT,Trarza,Region,MR-06,Q859581
+MW-BA,MWI,Balaka,District,MW-BA,Q870044
+MW-BL,MWI,Blantyre,District,MW-BL,Q1059262
+MW-CK,MWI,Chikwawa,District,MW-CK,Q722509
+MW-CR,MWI,Chiradzulu,District,MW-CR,Q722501
+MWI-1194,MWI,Chitipa,District,,Q1044337
+MWI-1873,MWI,Chitipa,District,,Q1044337
+MW-DE,MWI,Dedza,District,MW-DE,Q667153
+MW-DO,MWI,Dowa,District,MW-DO,Q195356
+MW-KS,MWI,Kasungu,District,MW-KS,Q868778
+MW-LK,MWI,Likoma,District,MW-LK,Q740622
+MW-LI,MWI,Lilongwe,District,MW-LI,Q1058453
+MW-MH,MWI,Machinga,District,MW-MH,Q198585
+MW-MG,MWI,Mangochi,District,MW-MG,Q722505
+MW-MC,MWI,Mchinji,District,MW-MC,Q868792
+MW-MU,MWI,Mulanje,District,MW-MU,Q509097
+MW-MW,MWI,Mwanza,District,MW-MW,Q797933
+MW-MZ,MWI,Mzimba,District,MW-MZ,Q1045435
+MW-NE,MWI,Neno,District,MW-NE,Q1195298
+MW-NB,MWI,Nkhata Bay,District,MW-NB,Q1051505
+MW-NK,MWI,Nkhotakota,District,MW-NK,Q687248
+MW-NS,MWI,Nsanje,District,MW-NS,Q198587
+MW-NU,MWI,Ntcheu,District,MW-NU,Q797937
+MW-NI,MWI,Ntchisi,District,MW-NI,Q798235
+MW-PH,MWI,Phalombe,District,MW-PH,Q538991
+MW-RU,MWI,Rumphi,District,MW-RU,Q1044312
+MW-SA,MWI,Salima,District,MW-SA,Q195353
+MW-TH,MWI,Thyolo,District,MW-TH,Q722515
+MW-ZO,MWI,Zomba,District,MW-ZO,Q1058442
+NA-ER,NAM,Erongo,Region,NA-ER,Q648753
+NA-HA,NAM,Hardap,Region,NA-HA,Q752676
+NA-KA,NAM,Karas,Region,NA-KA,Q573467
+NA-OK,NAM,Kavango,Region,NA-OK,Q13156669
+NA-KH,NAM,Khomas,Region,NA-KH,Q834508
+NA-KU,NAM,Kunene,Region,NA-KU,Q834513
+NA-OW,NAM,Ohangwena,Region,NA-OW,Q845702
+NA-OH,NAM,Omaheke,Region,NA-OH,Q838775
+NA-OS,NAM,Omusati,Region,NA-OS,Q764385
+NA-ON,NAM,Oshana,Region,NA-ON,Q534528
+NA-OT,NAM,Oshikoto,Region,NA-OT,Q876512
+NA-OD,NAM,Otjozondjupa,Region,NA-OD,Q876506
+NA-CA,NAM,Zambezi,Region,NA-CA,Q473190
+NE-1,NER,Agadez,Department,NE-1,Q389944
+NE-2,NER,Diffa,Department,NE-2,Q1053302
+NE-3,NER,Dosso,Department,NE-3,Q850055
+NE-4,NER,Maradi,Department,NE-4,Q850036
+NE-8,NER,Niamey,Capital District,NE-8,Q3674
+NE-5,NER,Tahoua,Department,NE-5,Q871083
+NE-6,NER,Tillabéri,Department,NE-6,Q861914
+NE-7,NER,Zinder,Department,NE-7,Q204367
+NG-AB,NGA,Abia,State,NG-AB,Q320852
+NG-AD,NGA,Adamawa,State,NG-AD,Q337514
+NG-AK,NGA,Akwa Ibom,State,NG-AK,Q424388
+NG-AN,NGA,Anambra,State,NG-AN,Q117714
+NG-BA,NGA,Bauchi,State,NG-BA,Q503936
+NG-BY,NGA,Bayelsa,State,NG-BY,Q532153
+NG-BE,NGA,Benue,State,NG-BE,Q429908
+NG-BO,NGA,Borno,State,NG-BO,Q130626
+NG-CR,NGA,Cross River,State,NG-CR,Q739676
+NG-DE,NGA,Delta,State,NG-DE,Q503910
+NG-EB,NGA,Ebonyi,State,NG-EB,Q506808
+NG-ED,NGA,Edo,State,NG-ED,Q682704
+NG-EK,NGA,Ekiti,State,NG-EK,Q534917
+NG-EN,NGA,Enugu,State,NG-EN,Q3817714
+NG-FC,NGA,Federal Capital Territory,State,NG-FC,Q509300
+NG-GO,NGA,Gombe,State,NG-GO,Q376241
+NG-IM,NGA,Imo,State,NG-IM,Q842939
+NG-JI,NGA,Jigawa,State,NG-JI,Q682691
+NG-KD,NGA,Kaduna,State,NG-KD,Q878284
+NG-KN,NGA,Kano,State,NG-KN,Q682571
+NG-KT,NGA,Katsina,State,NG-KT,Q657821
+NG-KE,NGA,Kebbi,State,NG-KE,Q748523
+NG-KO,NGA,Kogi,State,NG-KO,Q387745
+NG-KW,NGA,Kwara,State,NG-KW,Q464953
+NG-LA,NGA,Lagos,State,NG-LA,Q815913
+NG-NA,NGA,Nasarawa,State,NG-NA,Q836645
+NG-NI,NGA,Niger,State,NG-NI,Q503932
+NG-OG,NGA,Ogun,State,NG-OG,Q836657
+NG-ON,NGA,Ondo,State,NG-ON,Q836654
+NG-OS,NGA,Osun,State,NG-OS,Q682721
+NG-OY,NGA,Oyo,State,NG-OY,Q503905
+NG-PL,NGA,Plateau,State,NG-PL,Q503928
+NG-RI,NGA,Rivers,State,NG-RI,Q503923
+NG-SO,NGA,Sokoto,State,NG-SO,Q503941
+NG-TA,NGA,Taraba,State,NG-TA,Q463959
+NG-YO,NGA,Yobe,State,NG-YO,Q682777
+NG-ZA,NGA,Zamfara,State,NG-ZA,Q145793
+RW-02,RWA,Eastern,Province,RW-02,Q853152
+RW-01,RWA,Kigali,Province,RW-01,Q3859
+RW-03,RWA,Northern,Province,RW-03,Q845807
+RW-05,RWA,Southern,Province,RW-05,Q853162
+RW-04,RWA,Western,Province,RW-04,Q737354
+SD-GZ,SDN,Al Jazirah,State,SD-GZ,Q309469
+SD-GD,SDN,Al Qadarif,State,SD-GD,Q309478
+SD-NB,SDN,Blue Nile,State,SD-NB,Q309489
+SD-DE,SDN,Central Darfur,State,SD-DE,Q4116493
+SDN-5857,SDN,East Darfur,State,,Q3545641
+SD-KA,SDN,Kassala,State,SD-KA,Q954963
+SD-KH,SDN,Khartoum,Region,SD-KH,Q310385
+SD-DN,SDN,North Darfur,State,SD-DN,Q688306
+SD-KN,SDN,North Kordofan,State,SD-KN,Q864093
+SD-NO,SDN,Northern,State,SD-NO,Q310118
+SD-RS,SDN,Red Sea,State,SD-RS,Q310120
+SD-NR,SDN,River Nile,State,SD-NR,Q849297
+SD-SI,SDN,Sennar,Region,SD-SI,Q865534
+SDN-5856,SDN,South Darfur,State,,Q838778
+SD-KS,SDN,South Kordofan,State,SD-KS,Q465490
+SD-DW,SDN,West Soudan,State,SD-DW,Q846331
+SD-NW,SDN,White Nile,State,SD-NW,Q311371
+SN-DK,SEN,Dakar,Region,SN-DK,Q856268
+SN-DB,SEN,Diourbel,Region,SN-DB,Q856261
+SN-FK,SEN,Fatick,Region,SN-FK,Q856282
+SN-KA,SEN,Kaffrine,Region,SN-KA,Q1059694
+SN-KL,SEN,Kaolack,Region,SN-KL,Q847671
+SN-KE,SEN,Kédougou,Region,SN-KE,Q1046666
+SN-KD,SEN,Kolda,Region,SN-KD,Q738081
+SN-LG,SEN,Louga,Region,SN-LG,Q738061
+SN-MT,SEN,Matam,Region,SN-MT,Q856275
+SN-SL,SEN,Saint-Louis,Region,SN-SL,Q178872
+SN-SE,SEN,Sédhiou,Region,SN-SE,Q589848
+SN-TC,SEN,Tambacounda,Region,SN-TC,Q848554
+SN-TH,SEN,Thiès,Region,SN-TH,Q847682
+SN-ZG,SEN,Ziguinchor,Region,SN-ZG,Q822692
+SL-E,SLE,Eastern,Province,SL-E,Q1050497
+SL-N,SLE,Northern,Province,SL-N,Q912359
+SL-S,SLE,Southern,Province,SL-S,Q772185
+SL-W,SLE,Western Area,Province,SL-W,Q1050475
+SO-NW,SOM,"Awdal, Woqooyi Galbeed, Togdheer, Sanaag & Sool",Regions,,
+SO-BK,SOM,Bakool,Region,SO-BK,Q282471
+SO-BN,SOM,Banaadir,Region,SO-BN,Q806070
+SO-BR,SOM,Bari,Region,SO-BR,Q729170
+SO-BY,SOM,Bay,Region,SO-BY,Q812064
+SO-GA,SOM,Galguduud,Region,SO-GA,Q876772
+SO-GE,SOM,Gedo,Region,SO-GE,Q856719
+SO-HI,SOM,Hiran,Region,SO-HI,Q660040
+SO-JH,SOM,Lower Juba,Region,SO-JH,Q877042
+SO-SH,SOM,Lower Shebelle,Region,SO-SH,Q877028
+SO-JD,SOM,Middle Juba,Region,SO-JD,Q1046324
+SO-SD,SOM,Middle Shebelle,Region,SO-SD,Q678435
+SO-MU,SOM,Mudug,Region,SO-MU,Q877034
+SO-NU,SOM,Nugal,Region,SO-NU,Q1046329
+SS-EC,SSD,Central Equatoria,State,SS-EC,Q487709
+SS-EE,SSD,Eastern Equatoria,State,SS-EE,Q488519
+SS-JG,SSD,Jonglei,State,SS-JG,Q488904
+SS-LK,SSD,Lakes,State,SS-LK,Q491096
+SS-BN,SSD,Northern Bahr el Ghazal,State,SS-BN,Q491111
+SS-UY,SSD,Unity,State,SS-UY,Q319965
+SS-NU,SSD,Upper Nile,State,SS-NU,Q487702
+SS-WR,SSD,Warrap,State,SS-WR,Q491138
+SS-BW,SSD,Western Bahr el Ghazal,State,SS-BW,Q332095
+SS-EW,SSD,Western Equatoria,State,SS-EW,Q319979
+SZ-HH,SWZ,Hhohho,District,SZ-HH,Q735570
+SZ-LU,SWZ,Lubombo,District,SZ-LU,Q856657
+SZ-MA,SWZ,Manzini,District,SZ-MA,Q305395
+SZ-SH,SWZ,Shiselweni,District,SZ-SH,Q845934
+TD-BG,TCD,Bahr el Gazel,Prefecture,TD-BG,Q1050621
+TD-BA,TCD,Batha,Prefecture,TD-BA,Q180414
+TD-BO,TCD,Borkou,Préfecture,TD-BO,Q1139666
+TD-CB,TCD,Chari-Baguirmi,Prefecture,TD-CB,Q843975
+TCD-5579,TCD,Ennedi,Préfecture,,Q748093
+TD-GR,TCD,Guéra,Prefecture,TD-GR,Q175706
+TD-HL,TCD,Hadjer-Lamis,Prefecture,TD-HL,Q1042437
+TD-KA,TCD,Kanem,Prefecture,TD-KA,Q849841
+TD-LC,TCD,Lac,Prefecture,TD-LC,Q867869
+TD-LO,TCD,Logone Occidental,Prefecture,TD-LO,Q305257
+TD-LR,TCD,Logone Oriental,Prefecture,TD-LR,Q167514
+TD-MA,TCD,Mandoul,Prefecture,TD-MA,Q597410
+TD-ME,TCD,Mayo-Kebbi Est,Prefecture,TD-ME,Q911421
+TD-MO,TCD,Mayo-Kebbi Ouest,Prefecture,TD-MO,Q910393
+TD-MC,TCD,Moyen-Chari,Prefecture,TD-MC,Q177799
+TD-ND,TCD,N'Djamena,Capital,TD-ND,Q3659
+TD-OD,TCD,Ouaddaï,Prefecture,TD-OD,Q841338
+TD-SA,TCD,Salamat,Prefecture,TD-SA,Q385584
+TD-SI,TCD,Sila,Prefecture,TD-SI,Q1149611
+TD-TA,TCD,Tandjilé,Prefecture,TD-TA,Q867856
+TD-TI,TCD,Tibesti,Préfecture,TD-TI,Q737711
+TD-WF,TCD,Wadi Fira,Prefecture,TD-WF,Q860813
+TG-C,TGO,Centre,Region,TG-C,Q515655
+TG-K,TGO,Kara,Region,TG-K,Q316216
+TG-M,TGO,Maritime,Region,TG-M,Q316291
+TG-P,TGO,Plateaux,Region,TG-P,Q316306
+TG-S,TGO,Savanes,Region,TG-S,Q279945
+TN-31,TUN,Beja,Governorate,TN-31,Q276576
+TN-13,TUN,Ben Arous,Governorate,TN-13,Q238555
+TN-23,TUN,Bizerte,Governorate,TN-23,Q241129
+TN-81,TUN,Gabès,Governorate,TN-81,Q242263
+TN-71,TUN,Gafsa,Governorate,TN-71,Q269968
+TN-32,TUN,Jendouba,Governorate,TN-32,Q276580
+TN-41,TUN,Kairouan,Governorate,TN-41,Q276574
+TN-42,TUN,Kasserine,Governorate,TN-42,Q388047
+TN-73,TUN,Kebili,Governorate,TN-73,Q286063
+TN-33,TUN,Kef,Governorate,TN-33,Q328199
+TN-53,TUN,Mahdia,Governorate,TN-53,Q328164
+TN-14,TUN,Manouba,Governorate,TN-14,Q734328
+TN-82,TUN,Medenine,Governorate,TN-82,Q327087
+TN-52,TUN,Monastir,Governorate,TN-52,Q318102
+TN-21,TUN,Nabeul,Governorate,TN-21,Q328145
+TN-61,TUN,Sfax,Governorate,TN-61,Q241145
+TN-43,TUN,Sidi Bouzid,Governorate,TN-43,Q327097
+TN-34,TUN,Siliana,Governorate,TN-34,Q328115
+TN-51,TUN,Sousse,Governorate,TN-51,Q276565
+TN-83,TUN,Tataouine,Governorate,TN-83,Q327045
+TN-72,TUN,Tozeur,Governorate,TN-72,Q388059
+TN-11,TUN,Tunis,Governorate,TN-11,Q328109
+TN-22,TUN,Zaghouan,Governorate,TN-22,Q27916
+TZ-01,TZA,Arusha,Region,TZ-01,Q329261
+TZ-02,TZA,Dar es Salaam,Region,TZ-02,Q557539
+TZ-03,TZA,Dodoma,Region,TZ-03,Q213268
+TZ-27,TZA,Geita,Region,TZ-27,Q1848521
+TZ-04,TZA,Iringa,Region,TZ-04,Q309352
+TZ-05,TZA,Kagera,Region,TZ-05,Q309190
+TZ-28,TZA,Katavi,Region,TZ-28,Q2682731
+TZ-08,TZA,Kigoma,Region,TZ-08,Q747943
+TZ-09,TZA,Kilimanjaro,Region,TZ-09,Q328922
+TZ-12,TZA,Lindi,Region,TZ-12,Q309339
+TZ-26,TZA,Manyara,Region,TZ-26,Q331117
+TZ-13,TZA,Mara,Region,TZ-13,Q458406
+TZ-14,TZA,Mbeya,Region,TZ-14,Q458382
+TZ-15,TZA,Mjini Magharibi,Region,TZ-15,Q180822
+TZ-16,TZA,Morogoro,Region,TZ-16,Q458388
+TZ-17,TZA,Mtwara,Region,TZ-17,Q499465
+TZ-18,TZA,Mwanza,Region,TZ-18,Q331153
+TZ-29,TZA,Njombe,Region,TZ-29,Q2086273
+TZ-06,TZA,North Pemba,Region,TZ-06,Q498073
+TZ-19,TZA,Pwani,Region,TZ-19,Q458412
+TZ-20,TZA,Rukwa,Region,TZ-20,Q153329
+TZ-21,TZA,Ruvuma,Region,TZ-21,Q115318
+TZ-22,TZA,Shinyanga,Region,TZ-22,Q153339
+TZ-30,TZA,Simiyu,Region,TZ-30,Q2787568
+TZ-23,TZA,Singida,Region,TZ-23,Q153326
+TZ-10,TZA,South Pemba,Region,TZ-10,Q498067
+TZ-24,TZA,Tabora,Region,TZ-24,Q153335
+TZ-25,TZA,Tanga,Region,TZ-25,Q389737
+TZ-07,TZA,Unguja North,Region,TZ-07,Q147116
+TZ-11,TZA,Unguja South,Region,TZ-11,Q643120
+UG-317,UGA,Abim,County,UG-317,Q1375780
+UG-301,UGA,Adjumani,District,UG-301,Q1229734
+UG-322,UGA,Agago,District,UG-322,Q3536053
+UG-323,UGA,Alebtong,District,UG-323,Q3536082
+UG-314,UGA,Amolatar,County,UG-314,Q1318822
+UG-324,UGA,Amudat,District,UG-324,Q3536116
+UG-216,UGA,Amuria,District,UG-216,Q1375762
+UG-319,UGA,Amuru,District,UG-319,Q1375771
+UG-302,UGA,Apac,District,UG-302,Q1229750
+UG-303,UGA,Arua,County,UG-303,Q1229758
+UG-217,UGA,Budaka,County,UG-217,Q1362085
+UG-223,UGA,Bududa,District,UG-223,Q1365449
+UG-201,UGA,Bugiri,District,UG-201,Q1229798
+UG-325,UGA,Buhweju,District,UG-325,Q3537661
+UG-117,UGA,Buikwe,District,UG-117,Q3321631
+UG-224,UGA,Bukedea,District,UG-224,Q1375812
+UG-118,UGA,Bukomansimbi,District,UG-118,Q3321599
+UG-218,UGA,Bukwo,County,UG-218,Q1375868
+UG-225,UGA,Bulambuli,County,UG-225,Q1114868
+UG-419,UGA,Buliisa,County,UG-419,Q1229793
+UG-401,UGA,Bundibugyo,District,UG-401,Q1362129
+UG-402,UGA,Bushenyi,District,UG-402,Q1229797
+UG-202,UGA,Busia,District,UG-202,Q1229800
+UG-219,UGA,Butaleja,County,UG-219,Q1375755
+UG-119,UGA,Butambala,District,UG-119,Q3321622
+UG-120,UGA,Buvuma,District,UG-120,Q3321608
+UG-226,UGA,Buyende,District,UG-226,Q1114938
+UG-318,UGA,Dokolo,County,UG-318,Q1318872
+UG-121,UGA,Gomba,District,UG-121,Q3321637
+UG-304,UGA,Gulu,County,UG-304,Q1028215
+UG-403,UGA,Hoima,District,UG-403,Q1186535
+UG-416,UGA,Ibanda,County,UG-416,Q1318877
+UG-203,UGA,Iganga,District,UG-203,Q1229869
+UG-417,UGA,Isingiro,County,UG-417,Q1318887
+UG-204,UGA,Jinja,District,UG-204,Q983748
+UG-315,UGA,Kaabong,District,UG-315,Q1229881
+UG-404,UGA,Kabale,District,UG-404,Q3526470
+UG-405,UGA,Kabarole,District,UG-405,Q1229910
+UG-213,UGA,Kaberamaido,District,UG-213,Q1229906
+UG-101,UGA,Kalangala,District,UG-101,Q867219
+UG-220,UGA,Kaliro,County,UG-220,Q1375859
+UG-122,UGA,Kalungu,District,UG-122,Q3321614
+UG-102,UGA,Kampala,District,UG-102,Q926417
+UG-205,UGA,Kamuli,District,UG-205,Q164474
+UG-413,UGA,Kamwenge,District,UG-413,Q1318806
+UG-414,UGA,Kanungu,District,UG-414,Q1032245
+UG-206,UGA,Kapchorwa,District,UG-206,Q1229921
+UG-406,UGA,Kasese,District,UG-406,Q1229919
+UG-207,UGA,Katakwi,County,UG-207,Q1229930
+UG-112,UGA,Kayunga,District,UG-112,Q1207391
+UG-407,UGA,Kibaale,District,UG-407,Q604966
+UG-103,UGA,Kiboga,District,UG-103,Q892064
+UG-227,UGA,Kibuku,County,UG-227,Q1114885
+UG-420,UGA,Kiryandongo,District,UG-420,Q3539116
+UG-408,UGA,Kisoro,District,UG-408,Q580538
+UG-305,UGA,Kitgum,District,UG-305,Q500162
+UG-316,UGA,Koboko,County,UG-316,Q1318857
+UG-326,UGA,Kole,District,UG-326,Q3539151
+UG-306,UGA,Kotido,County,UG-306,Q1318843
+UG-208,UGA,Kumi,District,UG-208,Q1151062
+UG-228,UGA,Kween,District,UG-228,Q3321998
+UG-123,UGA,Kyankwanzi,District,UG-123,Q534203
+UG-421,UGA,Kyegegwa,District,UG-421,Q3539256
+UG-415,UGA,Kyenjojo,District,UG-415,Q1318815
+UG-327,UGA,Lamwo,District,UG-327,Q3539277
+UG-307,UGA,Lira,District,UG-307,Q206519
+UG-229,UGA,Luuka,District,UG-229,Q1114977
+UG-104,UGA,Luwero,County,UG-104,Q1364817
+UG-124,UGA,Lwengo,District,UG-124,Q1114954
+UG-116,UGA,Lyantonde,District,UG-116,Q1375878
+UG-221,UGA,Manafwa,District,UG-221,Q1375789
+UG-320,UGA,Maracha,District,UG-320,Q588927
+UG-105,UGA,Masaka,District,UG-105,Q1032233
+UG-409,UGA,Masindi,District,UG-409,Q1032238
+UG-214,UGA,Mayuge,District,UG-214,Q1364824
+UG-209,UGA,Mbale,County,UG-209,Q581822
+UGA-3374,UGA,Mbarara,County,,Q1091595
+UGA-3371,UGA,Mbarara,District,,Q1091595
+UG-422,UGA,Mitooma,District,UG-422,Q3539414
+UG-114,UGA,Mityana,County,UG-114,Q1230005
+UG-308,UGA,Moroto,District,UG-308,Q1375850
+UG-309,UGA,Moyo,District,UG-309,Q2183668
+UG-106,UGA,Mpigi,District,UG-106,Q1362109
+UG-107,UGA,Mubende,District,UG-107,Q891962
+UG-108,UGA,Mukono,District,UG-108,Q1151066
+UG-311,UGA,Nakapiripirit,District,UG-311,Q1375853
+UG-115,UGA,Nakaseke,District,UG-115,Q432438
+UG-109,UGA,Nakasongola,District,UG-109,Q976859
+UG-230,UGA,Namayingo,District,UG-230,Q1114915
+UG-222,UGA,Namutumba,County,UG-222,Q1375819
+UG-328,UGA,Napak,District,UG-328,Q3539495
+UG-310,UGA,Nebbi,District,UG-310,Q1375825
+UG-231,UGA,Ngora,District,UG-231,Q1114903
+UG-423,UGA,Ntoroko,District,UG-423,Q3539547
+UG-411,UGA,Ntungamo,District,UG-411,Q204642
+UG-329,UGA,Nwoya,District,UG-329,Q3539572
+UG-330,UGA,Otuke,District,UG-330,Q3539602
+UG-321,UGA,Oyam,County,UG-321,Q1318833
+UG-312,UGA,Pader,District,UG-312,Q1230035
+UG-210,UGA,Pallisa,District,UG-210,Q1375843
+UG-110,UGA,Rakai,District,UG-110,Q976873
+UG-424,UGA,Rubirizi,District,UG-424,Q3539648
+UG-412,UGA,Rukungiri,District,UG-412,Q289419
+UG-111,UGA,Sembabule,District,UG-111,Q976883
+UG-232,UGA,Serere,District,UG-232,Q1114927
+UG-425,UGA,Sheema,District,UG-425,Q3539711
+UG-215,UGA,Sironko,County,UG-215,Q1375835
+UG-211,UGA,Soroti,District,UG-211,Q1091337
+UG-212,UGA,Tororo,District,UG-212,Q1186541
+UG-113,UGA,Wakiso,District,UG-113,Q976848
+UG-313,UGA,Yumbe,District,UG-313,Q1362587
+UG-331,UGA,Zombo,District,UG-331,Q3539730
+ZA-EC,ZAF,Eastern Cape,Province,ZA-EC,Q130840
+ZA-FS,ZAF,Free State,Province,ZA-FS,Q160284
+ZA-GT,ZAF,Gauteng,Province,ZA-GT,Q133083
+ZA-NL,ZAF,KwaZulu-Natal,Province,ZA-NL,Q81725
+ZA-LP,ZAF,Limpopo,Province,ZA-LP,Q134907
+ZA-MP,ZAF,Mpumalanga,Province,ZA-MP,Q132410
+ZA-NW,ZAF,North West,Province,ZA-NW,Q165956
+ZA-NC,ZAF,Northern Cape,Province,ZA-NC,Q132418
+ZA-WC,ZAF,Western Cape,Province,ZA-WC,Q127167
+ZM-02,ZMB,Central,Province,ZM-02,Q190718
+ZM-08,ZMB,Copperbelt,Province,ZM-08,Q1131523
+ZM-03,ZMB,Eastern,Province,ZM-03,Q823810
+ZM-04,ZMB,Luapula,Province,ZM-04,Q386667
+ZM-09,ZMB,Lusaka,Province,ZM-09,Q819998
+ZM-10,ZMB,Muchinga,Province,ZM-10,Q6714242
+ZM-05,ZMB,Northern,Province,ZM-05,Q778738
+ZM-06,ZMB,Northwestern,Province,ZM-06,Q846320
+ZM-07,ZMB,Southern,Province,ZM-07,Q738382
+ZM-01,ZMB,Western,Province,ZM-01,Q748486
+ZW-BU,ZWE,Bulawayo,City,ZW-BU,Q193250
+ZW-HA,ZWE,Harare,City,ZW-HA,Q16928358
+ZW-MA,ZWE,Manicaland,Province,ZW-MA,Q465847
+ZW-MC,ZWE,Mashonaland Central,Province,ZW-MC,Q596156
+ZW-ME,ZWE,Mashonaland East,Province,ZW-ME,Q465853
+ZW-MW,ZWE,Mashonaland West,Province,ZW-MW,Q457189
+ZW-MV,ZWE,Masvingo,Province,ZW-MV,Q498351
+ZW-MN,ZWE,Matabeleland North,Province,ZW-MN,Q456562
+ZW-MS,ZWE,Matabeleland South,Province,ZW-MS,Q498355
+ZW-MI,ZWE,Midlands,Province,ZW-MI,Q456556

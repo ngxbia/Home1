@@ -1,6 +1,7 @@
 import { ArrowLeft, ChartColumn, ChevronsRight, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AFRICA, WORLD } from "../data";
+import { unitName } from "../domain/dataset";
 import { canNest, childrenOf, directMembersOf, enabledCategories, isContainer, KIND_LABELS, membersOf, POLITY_KINDS, treeOrder, unassigned } from "../domain/project";
 import type { BenchMode, Iso3, PolityKind } from "../domain/types";
 import {
@@ -230,7 +231,7 @@ function GroupView({ gid, close }: { gid: string; close: React.ReactNode }) {
           <div className="chips">
             {own.map((c) => (
               <button key={c} className="chip" onClick={() => apply(inspectTerritory, c, gid)}>
-                {AFRICA.byCode.get(c)?.name ?? c}
+                {unitName(AFRICA, c)}
               </button>
             ))}
             {own.length === 0 && (
@@ -266,7 +267,7 @@ function TerritoryView({ code, close }: { code: Iso3; close: React.ReactNode }) 
     <>
       <div className="an-head">
         <BackButton />
-        <b className="hd tname">{AFRICA.byCode.get(code)?.name ?? code}</b>
+        <b className="hd tname">{unitName(AFRICA, code)}</b>
         {g ? (
           <button className="chip" onClick={() => apply(showGroup, g.id)}>
             <Swatch group={g} size="xs" />
@@ -285,6 +286,12 @@ function TerritoryView({ code, close }: { code: Iso3; close: React.ReactNode }) 
           ))}
           {pc && <StatCard c={pc} />}
         </div>
+        {!AFRICA.values.has(code) && (
+          <div className="hint">
+            No figures at {AFRICA.subByCode.get(code)?.type.toLowerCase() || "this"} level yet. A polity that holds every part of{" "}
+            {AFRICA.byCode.get(AFRICA.subByCode.get(code)?.iso3 ?? "")?.name ?? "a country"} counts the whole country's figures.
+          </div>
+        )}
         <div className="hint" style={{ fontSize: 10.5 }}>
           Ranks are within the {n} mapped {AFRICA.meta.scopeLabel} territories.
           {AFRICA.meta.placeholder && " Placeholder data."}

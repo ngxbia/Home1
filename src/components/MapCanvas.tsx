@@ -3,11 +3,11 @@ import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zo
 import { Maximize, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { AFRICA } from "../data";
-import { valueOf } from "../domain/dataset";
+import { unitName, valueOf } from "../domain/dataset";
 import { formatValue } from "../domain/format";
-import { subtreeIds } from "../domain/project";
+import { mapUnits, subtreeIds } from "../domain/project";
 import type { Group, Iso3 } from "../domain/types";
-import { loadShapes, VIEW_H, VIEW_W, type MapShapes } from "../map/render";
+import { loadShapes, loadSubdivisionShapes, VIEW_H, VIEW_W, type MapShapes } from "../map/render";
 import { clickTerritory, deselect } from "../state/editor";
 import { useEditor } from "../state/store";
 import { ic, usePolityColors } from "./common";
@@ -34,6 +34,24 @@ function useShapes() {
     };
   }, []);
   return { shapes, error };
+}
+
+/** Subdivision paths, loaded the first time any country is split. */
+function useSubdivisionShapes(shapes: MapShapes | null, needed: boolean) {
+  const [subs, setSubs] = useState<Map<string, string> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!shapes || !needed || subs) return;
+    let live = true;
+    loadSubdivisionShapes(shapes.projection).then(
+      (m) => live && setSubs(m),
+      (e: unknown) => live && setError(e instanceof Error ? e.message : String(e)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [shapes, needed, subs]);
+  return { subs, error };
 }
 
 function PatternDefs({ groups, colors }: { groups: Group[]; colors: Map<string, string> }) {
@@ -66,6 +84,7 @@ interface Tip {
 export function MapCanvas({ children }: { children?: ReactNode }) {
   const { shapes, error } = useShapes();
   const project = useEditor((s) => s.project);
+  const { subs, error: subError } = useSubdivisionShapes(shapes, project.split.length > 0);
   const activeId = useEditor((s) => s.ui.activeGroupId);
   const mode = useEditor((s) => s.ui.mode);
   const analysisOpen = useEditor((s) => s.ui.analysisOpen);
@@ -125,13 +144,25 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
     };
   }, [project.groups, project.members, colors]);
 
-  // The active polity's territories (including nested polities') render last so their outline sits on top.
+  // Map units: countries, or their subdivisions where split. A split country waits for its geometry.
+  const countryPaths = useMemo(() => new Map(shapes?.territories.map((t) => [t.code, t.d]) ?? []), [shapes]);
+  const units = useMemo(() => {
+    if (!shapes) return [];
+    return mapUnits(project, AFRICA)
+      .map((code) => ({ code, d: countryPaths.get(code) ?? subs?.get(code) ?? "" }))
+      .filter((u) => u.d);
+  }, [shapes, project, subs, countryPaths]);
+  const splitOutlines = useMemo(
+    () => (subs ? project.split.map((c) => ({ code: c, d: countryPaths.get(c) ?? "" })).filter((x) => x.d) : []),
+    [subs, project.split, countryPaths],
+  );
+
+  // The active polity's units (including nested polities') render last so their outline sits on top.
   const activeIds = useMemo(() => (activeId ? subtreeIds(project, activeId) : new Set<string>()), [project, activeId]);
   const ordered = useMemo(() => {
-    if (!shapes) return [];
     const isActive = (c: Iso3) => activeIds.has(project.members[c] ?? "");
-    return [...shapes.territories.filter((t) => !isActive(t.code)), ...shapes.territories.filter((t) => isActive(t.code))];
-  }, [shapes, project.members, activeIds]);
+    return [...units.filter((t) => !isActive(t.code)), ...units.filter((t) => isActive(t.code))];
+  }, [units, project.members, activeIds]);
 
   const relPos = (e: { clientX: number; clientY: number }) => {
     const r = wrapRef.current!.getBoundingClientRect();
@@ -145,7 +176,8 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
   };
 
   const tipGroup = tip ? project.groups.find((g) => g.id === project.members[tip.code]) : undefined;
-  const tipName = tip ? (AFRICA.byCode.get(tip.code)?.name ?? tip.code) : "";
+  const tipName = tip ? unitName(AFRICA, tip.code) : "";
+  const tipHasData = tip ? AFRICA.values.has(tip.code) : false;
   const fmt = (code: Iso3, cat: "pop" | "gdp") => {
     const v = valueOf(AFRICA, code, cat);
     return v === undefined ? "—" : formatValue(cat, v);
@@ -170,7 +202,7 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
         <g transform={transform.toString()}>
           {shapes && <path className="graticule" d={shapes.graticule} />}
           {ordered.map(({ code, d }) => {
-            const name = AFRICA.byCode.get(code)?.name ?? code;
+            const name = unitName(AFRICA, code);
             const active = activeIds.has(project.members[code] ?? "");
             return (
               <path
@@ -187,11 +219,20 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
               />
             );
           })}
+          {/* Split countries keep their national border on top of the provincial ones. */}
+          {splitOutlines.map(({ code, d }) => (
+            <path key={`outline-${code}`} className="country-outline" d={d} />
+          ))}
         </g>
       </svg>
       {!shapes && (
         <div className="map-status" role="status">
           {error ? `Map geometry failed to load: ${error}` : "Loading map…"}
+        </div>
+      )}
+      {subError && (
+        <div className="map-status" role="status">
+          Province geometry failed to load: {subError}
         </div>
       )}
 
@@ -213,7 +254,7 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
         <div className="tip" style={{ left: tip.x + 14, top: tip.y + 10 }}>
           <b>{tipName}</b>
           <br />
-          {fmt(tip.code, "pop")} · {fmt(tip.code, "gdp")}
+          {tipHasData ? `${fmt(tip.code, "pop")} · ${fmt(tip.code, "gdp")}` : <span className="muted">No figures at this level yet</span>}
           {tipGroup && (
             <>
               <br />

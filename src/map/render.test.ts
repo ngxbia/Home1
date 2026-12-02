@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { Topology } from "topojson-specification";
 import { describe, expect, it } from "vitest";
 import { africa } from "../test/fixtures";
-import { buildShapes, VIEW_H, VIEW_W } from "./render";
+import { buildShapes, buildSubdivisionShapes, VIEW_H, VIEW_W } from "./render";
 
 describe("buildShapes", () => {
   const topo = JSON.parse(
@@ -25,5 +25,18 @@ describe("buildShapes", () => {
     expect(Math.max(...xs)).toBeLessThanOrEqual(VIEW_W);
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...ys)).toBeLessThanOrEqual(VIEW_H);
+  });
+});
+
+describe("buildSubdivisionShapes", () => {
+  it("draws every subdivision in the dataset with the countries' projection", () => {
+    const world = JSON.parse(
+      readFileSync(new URL("../../node_modules/world-atlas/countries-50m.json", import.meta.url), "utf8"),
+    ) as Topology;
+    const ds = africa();
+    const { projection } = buildShapes(world, ds);
+    const topo = JSON.parse(readFileSync(new URL("../../data/geometry/africa-admin1.topo.json", import.meta.url), "utf8")) as Topology;
+    const paths = buildSubdivisionShapes(topo, projection);
+    for (const code of ds.subByCode.keys()) expect(paths.get(code), code).toMatch(/^M/);
   });
 });

@@ -15,6 +15,24 @@ These are illustrative values carried over from the prototype. They are **not** 
 - **Island states missing:** Cabo Verde (CPV), Comoros (COM), Mauritius (MUS), São Tomé and Príncipe (STP) and Seychelles (SYC) are absent because the prototype used 110m geometry, which omits them. They come back in M3 with real data and 50m geometry.
 - **Somaliland:** not a separate territory. Natural Earth ships it as its own polygon (no ISO code); `geo_merge` on Somalia's row folds it into Somalia's outline (`joinTopology` merges the shapes along shared arcs, so no internal border is drawn). Somalia's placeholder figures already describe the whole country, so the prototype's separate Somaliland row (which double-counted) was removed.
 
+## Provinces (subdivisions)
+
+Countries can be split into their first-level subdivisions (provinces, states, regions…) from the map's right-click menu.
+
+| File | Contents |
+|---|---|
+| `data/territories/africa-admin1.csv` | 849 subdivisions of 49 countries: `code` (ISO 3166-2 where Natural Earth has a unique one, else its `adm1_code`), `iso3` (parent country), `name`, `type`, `iso_3166_2`, `wikidata` (for joining real figures later) |
+| `data/geometry/africa-admin1.topo.json` | Their shapes (TopoJSON object `provinces`, ~580 kB), loaded only when a country is first split |
+
+Built by `npm run build:provinces` (`scripts/build-provinces.mjs`) from **Natural Earth 10m admin-1** (public domain; downloaded to `data/raw/`). Each country's subdivisions are clipped to that country's outline as the map draws it, so a split country covers exactly the same area and meets its neighbours cleanly. Names are Natural Earth's English names without a trailing type word ("Kano State" → "Kano").
+
+Choices and known limitations:
+- **Somalia** (owner decision: Somaliland is part of Somalia): Natural Earth has one shape for the five north-western regions; it is named after them, "Awdal, Woqooyi Galbeed, Togdheer, Sanaag & Sool" (`SO-NW`), not given a political label. Somalia therefore splits into 14 pieces, not 18 regions.
+- **Western Sahara** is never offered for splitting (its status is an open decision).
+- **Morocco's outline already includes most of Western Sahara** in the world-atlas geometry the map uses (Morocco ≈ 582,000 km² reaching 21°N; the "W. Sahara" shape is only the ≈ 91,000 km² eastern strip, not the full ≈ 266,000 km²). The prototype drew it the same way. Splitting Morocco therefore shows Natural Earth's Moroccan regions south to 21°N. This is part of the open Western Sahara decision below.
+- Natural Earth is out of date for some countries (e.g. Kenya shows its 8 former provinces, not the 47 counties of 2013; Morocco its pre-2015 regions). Newer boundaries (e.g. geoBoundaries, OCHA COD-AB) can replace a country's subdivisions later.
+- **Figures:** subdivisions have no indicator values yet, so a polity holding only part of a split country shows "n of m with data". A polity holding every subdivision of a country counts the whole country's figures. Indicator CSVs may include subdivision rows (by `code`) when real province figures are added.
+
 ## Real data (Milestone 3)
 
 ### Indicators: World Bank Open Data (licence CC BY 4.0)
@@ -51,7 +69,7 @@ Whichever is chosen, the count definition (threshold, freshwater vs saline, rese
 
 **Somaliland: decided (owner, 2026-12).** Somaliland is treated as part of Somalia, not as a separate territory: one selectable shape (Somalia's outline including Somaliland), one data row. This also matches World Bank/UN series for Somalia, which cover the whole country, so M3 needs no special case.
 
-**Western Sahara ❓** is still shown as a separate, selectable territory (Natural Earth's default view) and has no World Bank series. Decision needed before M3 (options): (a) keep it selectable and show "no data"; (b) fold it into a neighbouring territory's shape via `geo_merge`; (c) offer Natural Earth's point-of-view variants as a setting. Record the decision in the roadmap's Decisions log and in the dataset `.meta.json`.
+**Western Sahara ❓** is still shown as a separate, selectable territory and has no World Bank series. Note that the map's Morocco outline already includes most of it (see §Provinces). Decision needed before M3 (options): (a) keep it selectable and show "no data"; (b) fold it into a neighbouring territory's shape via `geo_merge`; (c) offer Natural Earth's point-of-view variants as a setting. Record the decision in the roadmap's Decisions log and in the dataset `.meta.json`.
 
 ## Adding a dataset
 1. Add `data/indicators/<id>.csv` with an `iso3` column and any of `pop,gdp,life,area,lakes,growth` (empty = no data).

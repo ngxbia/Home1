@@ -22,7 +22,9 @@ Vite 8 · React 19 · TypeScript (strict, `noUncheckedIndexedAccess`) · d3-geo 
 
 ```
 data/                     source-of-truth data files (CSV/JSON), joined by ISO codes at runtime
-  territories/*.csv       territory list: iso3, iso_n3, name, geo_name, un_member, geo_merge
+  territories/*.csv       territory list: iso3, iso_n3, name, geo_name, un_member, geo_merge;
+                          africa-admin1.csv = subdivisions (code, iso3, name, type…) for splitting countries
+  geometry/               africa-admin1.topo.json, built by `npm run build:provinces` (scripts/)
   indicators/*.csv        one row per territory, one column per category; empty cell = no data
   indicators/*.meta.json  units, year, sources, disclaimer for a dataset
 src/domain/               PURE stats engine: types, categories, aggregation, benchmarks, formatting,

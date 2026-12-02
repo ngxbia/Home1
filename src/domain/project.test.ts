@@ -4,6 +4,7 @@ import { shadeOf, tintToward } from "./color";
 import {
   addGroup, canNest, childrenOf, deleteGroup, defaultProject, directMembersOf, membersOf, moveGroup, normalizeProject,
   polityColors, reorderGroups, setCategory, setKind, setParent, toggleMembership, treeOrder, unassigned, UNION_TINT,
+  assign, mapUnits, mergeCountry, splitCountry, unitsOf,
 } from "./project";
 
 const ds = africa();
@@ -194,5 +195,64 @@ describe("confederations and unions", () => {
     expect(parent("c")).toBe("b");
     expect(parent("d")).toBeNull(); // a plain polity can't contain others
     expect(q.groups.find((g) => g.id === "e")).toMatchObject({ kind: "polity", parentId: null });
+  });
+});
+
+describe("splitting countries into subdivisions", () => {
+  const nga = () => ds.subdivisions.get("NGA")!;
+
+  it("ships subdivisions for most countries, but never for Western Sahara", () => {
+    expect(nga().length).toBe(37);
+    expect(nga().find((s) => s.code === "NG-LA")?.name).toBe("Lagos");
+    expect(ds.subdivisions.has("ESH")).toBe(false);
+    expect(ds.subdivisions.get("SOM")!.some((s) => s.code === "SO-NW")).toBe(true);
+    expect([...ds.subdivisions.values()].flat().some((s) => /somaliland/i.test(s.name))).toBe(false);
+  });
+
+  it("splitting hands the country's polity to every subdivision", () => {
+    let p = assign(defaultProject(), "NGA", "g1");
+    p = splitCountry(p, ds, "NGA");
+    expect(p.split).toEqual(["NGA"]);
+    expect(p.members.NGA).toBeUndefined();
+    expect(nga().every((s) => p.members[s.code] === "g1")).toBe(true);
+    expect(mapUnits(p, ds)).toContain("NG-LA");
+    expect(mapUnits(p, ds)).not.toContain("NGA");
+  });
+
+  it("a polity holding every subdivision counts the whole country in its figures", () => {
+    const whole = membersOf(assign(defaultProject(), "NGA", "g1"), ds, "g1");
+    const split = membersOf(splitCountry(assign(defaultProject(), "NGA", "g1"), ds, "NGA"), ds, "g1");
+    expect(split).toEqual(whole);
+  });
+
+  it("a polity holding only part of a country has no data for that part (missing, not zero)", () => {
+    let p = splitCountry(defaultProject(), ds, "NGA");
+    p = assign(p, "NG-LA", "g1");
+    const codes = membersOf(p, ds, "g1");
+    expect(codes).toContain("NG-LA");
+    expect(codes).not.toContain("NGA");
+    expect(unitsOf(p, ds, "g1")).toHaveLength(5);
+  });
+
+  it("merging gives the country to whatever holds most of it, unassigned included", () => {
+    const subs = nga();
+    let p = splitCountry(defaultProject(), ds, "NGA");
+    subs.slice(0, 20).forEach((x, i) => (p = assign(p, x.code, i < 15 ? "g2" : "g1")));
+    let q = mergeCountry(p, ds, "NGA"); // g2 holds 15, unassigned 17: stays unassigned
+    expect(q.members.NGA).toBeUndefined();
+    subs.slice(20, 25).forEach((x) => (p = assign(p, x.code, "g2"))); // g2 now 20 of 37
+    q = mergeCountry(p, ds, "NGA");
+    expect(q.split).toEqual([]);
+    expect(q.members.NGA).toBe("g2");
+    p = q;
+    expect(Object.keys(p.members).some((k) => k.startsWith("NG-"))).toBe(false);
+    expect(mergeCountry(splitCountry(defaultProject(), ds, "NGA"), ds, "NGA").members.NGA).toBeUndefined();
+  });
+
+  it("normalizeProject keeps subdivisions only for split countries", () => {
+    const raw = { ...defaultProject(), split: ["NGA", "ESH", "XXX"], members: { "NG-LA": "g1", "KE-01": "g1", NGA: "g1", MAR: "g1" } };
+    const p = normalizeProject(raw, ds);
+    expect(p.split).toEqual(["NGA"]);
+    expect(p.members).toEqual({ "NG-LA": "g1", MAR: "g1" });
   });
 });

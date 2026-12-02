@@ -52,7 +52,7 @@ Goal: the React app does everything `docs/reference/prototype.html` does, using 
 
 ## M5 · Map depths
 - [ ] ❓ Which depths and regions first (World countries? Africa admin-1 for a few countries?), since admin-1 data is scarce
-- [ ] Map picker becomes functional: World → continent → country subdivisions
+- [ ] Map picker becomes functional: World → continent → country subdivisions (per-country split/merge landed early, owner request)
 - [ ] Geometry pipeline (Natural Earth admin-1 → TopoJSON, simplified per depth); data keyed by ISO 3166-2
 - [ ] Scope-aware benchmarks ("vs Kenya" at county level)
 
@@ -87,3 +87,5 @@ Keep these fixed when porting the UI:
 - 2026-12 · Owner request: clicking empty map space or pressing Escape deselects (no active group). With nothing selected, clicking a territory shows its breakdown and edits nothing (previously it created a new group).
 - 2026-12 · Owner request: fill palette expanded to 14 colour families × 9 shades (generated in OKLCH, stored as hex), a custom colour picker and a recently-used row (localStorage `atlasbench-recent-colors-v1`, per browser, not part of the project). Map fills are user content, so the design system's single-accent rule applies to the interface chrome, not to group colours.
 - 2026-12 · Owner request: legend entries renamed **polities**, with confederations (members drawn in shades of the parent colour) and unions (members keep their colour, tinted 30% toward the union's). One parent at most, nesting allowed (unions of confederations), no cycles; stats aggregate the whole subtree. `Group` keeps its name in code. Older saved projects load as flat polities. Containers may also hold territories directly. Preset commentary compares top-level polities only, to avoid comparing a union with its own members.
+- 2026-12 · Owner request (pulled forward from M5): split any of 49 countries into Natural Earth admin-1 subdivisions from the right-click menu, merge back by plurality (unassigned counts). Subdivisions are clipped to the map's country outlines; Western Sahara is not splittable; Somalia's north-west is one neutrally named piece. Province figures: none yet (shown as missing, never zero); sourcing them is next.
+- 2026-12 · Found while building provinces: world-atlas's Morocco outline includes most of Western Sahara (the 'W. Sahara' shape is only the eastern strip). Flagged for the open Western Sahara decision; not changed.

@@ -10,6 +10,7 @@ export function africa(): Dataset {
     read("territories/africa.csv"),
     read("indicators/africa-placeholder.csv"),
     JSON.parse(read("indicators/africa-placeholder.meta.json")) as DatasetMeta,
+    read("territories/africa-admin1.csv"),
   );
 }
 

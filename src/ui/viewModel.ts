@@ -7,9 +7,9 @@ import {
   worldReference,
 } from "../domain/benchmarks";
 import { AGG_LABELS, CATEGORIES } from "../domain/categories";
-import { allCodes, valueOf } from "../domain/dataset";
+import { allCodes, unitName, valueOf } from "../domain/dataset";
 import { formatAgg, formatComparison, formatCoverage, formatUsd, formatValue } from "../domain/format";
-import { enabledCategories, membersOf, treeOrder } from "../domain/project";
+import { enabledCategories, membersOf, treeOrder, unitsOf } from "../domain/project";
 import type { BenchMode, CategoryKey, Dataset, Group, Iso3, Project, WorldBenchmarks } from "../domain/types";
 
 /**
@@ -58,7 +58,7 @@ export function headlineValue(ds: Dataset, p: Project, codes: readonly Iso3[]): 
   return formatAgg(cat, aggregate(ds, codes, cat, p.categories[cat].agg));
 }
 
-const nameOf = (ds: Dataset, code: Iso3) => ds.byCode.get(code)?.name ?? code;
+const nameOf = (ds: Dataset, code: Iso3) => unitName(ds, code, false);
 
 /** Group view: one stat card per enabled category. */
 export function groupStatCard(
@@ -87,7 +87,8 @@ export function groupStatCard(
     label: `${CATEGORIES[cat].label} · ${AGG_LABELS[how]}`,
     value: formatAgg(cat, r),
     parts,
-    coverage: formatCoverage(r),
+    // No member has data (e.g. only part of a split country): say so rather than show a bare dash.
+    coverage: r ? formatCoverage(r) : codes.length ? `0 of ${codes.length} with data` : "",
   };
 }
 
@@ -224,7 +225,7 @@ export function compareTable(ds: Dataset, wb: WorldBenchmarks, p: Project): Comp
   }
   rows.push({
     label: "Territories",
-    cells: groupsCodes.map((codes) => ({ value: String(codes.length), sub: [] })),
+    cells: treeOrder(p).map(({ group: g }) => ({ value: String(unitsOf(p, ds, g.id).length), sub: [] })),
     scope: String(ds.territories.length),
     world: String(wb.countries),
   });
