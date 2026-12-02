@@ -5,10 +5,12 @@ import {
   activeGroup,
   assignToActive,
   back,
+  changeKind,
   clickTerritory,
   deselect,
   initialUi,
   inspectTerritory,
+  nest,
   newGroup,
   paintWithGroupOf,
   pickColor,
@@ -96,7 +98,7 @@ describe("groups", () => {
   it("new group becomes active, in paint mode, shown in the panel", () => {
     const s = newGroup({ ...demo(), ui: { ...demo().ui, mode: "erase" } });
     const g = activeGroup(s)!;
-    expect(g.name).toBe("Group 5");
+    expect(g.name).toBe("Polity 5");
     expect(s.ui).toMatchObject({ mode: "paint", view: { type: "group", gid: g.id } });
   });
 
@@ -129,6 +131,18 @@ describe("groups", () => {
 
   it("reorders by id", () => {
     expect(reorder(demo(), "g4", "g1").project.groups.map((g) => g.id)).toEqual(["g4", "g1", "g2", "g3"]);
+  });
+
+  it("creates confederations and unions and nests polities in them", () => {
+    let s = newGroup(demo(), { kind: "confederation" });
+    const c = s.ui.activeGroupId!;
+    expect(activeGroup(s)).toMatchObject({ kind: "confederation", name: "Confederation 1" });
+    s = nest(s, "g1", c);
+    expect(s.project.groups.find((g) => g.id === "g1")!.parentId).toBe(c);
+    s = changeKind(s, c, "union");
+    expect(activeGroup(s)!.kind).toBe("union");
+    s = nest(s, "g1", null);
+    expect(s.project.groups.find((g) => g.id === "g1")!.parentId).toBeNull();
   });
 });
 

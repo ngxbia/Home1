@@ -3,8 +3,10 @@ import {
   assign,
   clearGroup,
   deleteGroup,
+  moveGroup,
   renameGroup,
-  reorderGroups,
+  setKind,
+  setParent,
   setBench,
   setCategory,
   toggleMembership,
@@ -12,7 +14,7 @@ import {
   updateGroup,
 } from "../domain/project";
 import { pushRecent, toHex } from "../domain/color";
-import type { Aggregation, BenchMode, CategoryKey, Iso3, Pattern, Project } from "../domain/types";
+import type { Aggregation, BenchMode, CategoryKey, Iso3, Pattern, PolityKind, Project } from "../domain/types";
 
 /**
  * Editor state = the user's Project plus transient UI state.
@@ -69,7 +71,10 @@ export function activeGroup(s: EditorState) {
 }
 
 /** Creates a group, makes it active, switches to paint mode and shows it in the analysis panel. */
-export function newGroup(s: EditorState, init: { color?: string; pattern?: Pattern } = {}): EditorState {
+export function newGroup(
+  s: EditorState,
+  init: { color?: string; pattern?: Pattern; kind?: PolityKind; parentId?: string | null } = {},
+): EditorState {
   const { project, id } = addGroup(s.project, init);
   return { project, ui: { ...s.ui, activeGroupId: id, mode: "paint", view: { type: "group", gid: id } } };
 }
@@ -165,10 +170,18 @@ export function remove(s: EditorState, gid: string): EditorState {
   return { project, ui: { ...s.ui, activeGroupId, view: { type: "overview" } } };
 }
 
+/** Legend drag-and-drop onto a row: move before it, as its sibling. */
 export function reorder(s: EditorState, fromId: string, toId: string): EditorState {
-  const from = s.project.groups.findIndex((g) => g.id === fromId);
-  const to = s.project.groups.findIndex((g) => g.id === toId);
-  return withProject(s, reorderGroups(s.project, from, to));
+  return withProject(s, moveGroup(s.project, fromId, toId));
+}
+
+/** Legend drag-and-drop into a confederation/union, or the panel's "Part of" select (null = top level). */
+export function nest(s: EditorState, gid: string, parentId: string | null): EditorState {
+  return withProject(s, setParent(s.project, gid, parentId));
+}
+
+export function changeKind(s: EditorState, gid: string, kind: PolityKind): EditorState {
+  return withProject(s, setKind(s.project, gid, kind));
 }
 
 export function toggleCategory(s: EditorState, cat: CategoryKey): EditorState {

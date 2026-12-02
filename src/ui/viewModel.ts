@@ -9,7 +9,7 @@ import {
 import { AGG_LABELS, CATEGORIES } from "../domain/categories";
 import { allCodes, valueOf } from "../domain/dataset";
 import { formatAgg, formatComparison, formatCoverage, formatUsd, formatValue } from "../domain/format";
-import { enabledCategories, membersOf } from "../domain/project";
+import { enabledCategories, membersOf, treeOrder } from "../domain/project";
 import type { BenchMode, CategoryKey, Dataset, Group, Iso3, Project, WorldBenchmarks } from "../domain/types";
 
 /**
@@ -182,9 +182,9 @@ export interface CompareRow {
   world: string;
 }
 
-/** Rows of the compare table: one per enabled category, GDP per capita, territory count. */
+/** Rows of the compare table (columns = polities in legend tree order): one per enabled category, GDP per capita, territory count. */
 export function compareTable(ds: Dataset, wb: WorldBenchmarks, p: Project): CompareRow[] {
-  const groupsCodes = p.groups.map((g) => membersOf(p, ds, g.id));
+  const groupsCodes = treeOrder(p).map(({ group: g }) => membersOf(p, ds, g.id));
   const rows: CompareRow[] = [];
   for (const cat of enabledCategories(p)) {
     const how = p.categories[cat].agg;
@@ -235,10 +235,11 @@ export function compareTable(ds: Dataset, wb: WorldBenchmarks, p: Project): Comp
 export function compareChart(ds: Dataset, p: Project, cat: CategoryKey) {
   const how = p.categories[cat].agg;
   if (how === "range") return null;
-  const results = p.groups.map((g) => aggregate(ds, membersOf(p, ds, g.id), cat, how));
+  const order = treeOrder(p);
+  const results = order.map(({ group: g }) => aggregate(ds, membersOf(p, ds, g.id), cat, how));
   const pct = barPercents(results.map(scalar));
   return {
     label: `${CATEGORIES[cat].label} · ${AGG_LABELS[how]}`,
-    bars: p.groups.map((g, i) => ({ group: g, percent: pct[i]!, value: formatAgg(cat, results[i] ?? null) })),
+    bars: order.map(({ group: g, depth }, i) => ({ group: g, depth, percent: pct[i]!, value: formatAgg(cat, results[i] ?? null) })),
   };
 }

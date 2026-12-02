@@ -3,7 +3,7 @@ import { Check, ChevronDown, ChevronsLeft, ChevronsRight, Map as MapIcon } from 
 import { AFRICA } from "../data";
 import { AGG_LABELS, CATEGORIES, CATEGORY_ORDER } from "../domain/categories";
 import { COLOR_FAMILIES, familyOf, toHex } from "../domain/color";
-import { DEFAULT_COLOR } from "../domain/project";
+import { colorSource, DEFAULT_COLOR } from "../domain/project";
 import type { Aggregation, Pattern } from "../domain/types";
 import { activeGroup, pickColor, pickPattern, setAggregation, setText, toggleCategory } from "../state/editor";
 import { useEditor } from "../state/store";
@@ -68,6 +68,7 @@ function PaintControls() {
   const g = activeGroup(state);
   const hex = toHex(g?.color ?? DEFAULT_COLOR);
   const recent = state.ui.recentColors;
+  const source = g ? colorSource(state.project, g.id) : null;
 
   // Open the family that holds the active colour; otherwise keep the last one opened.
   const [famId, setFamId] = useState(() => familyOf(hex)?.id ?? "steel");
@@ -99,6 +100,13 @@ function PaintControls() {
           <span className="muted">Nothing selected — pick a fill to start a new polity, or click one in the legend.</span>
         )}
       </div>
+      {source && (
+        <div className="hint derived">
+          {source.kind === "confederation"
+            ? `Drawn in a shade of ${source.parent.name}'s colour (confederation). The fill below is kept for when it leaves.`
+            : `Tinted toward ${source.parent.name}'s colour (union).`}
+        </div>
+      )}
       <div className="fld">
         <span className="lbl">Fill</span>
         <div className="famrow" role="group" aria-label="Colour family">
@@ -215,7 +223,7 @@ function CategoryList() {
         })}
       </div>
       <div className="hint">
-        Checked categories are computed per group and in compare mode. Rates such as life expectancy can't be summed.
+        Checked categories are computed per polity and in compare mode. Rates such as life expectancy can't be summed.
       </div>
     </div>
   );

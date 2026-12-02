@@ -1,11 +1,13 @@
 import { ArrowLeft, ChartColumn, ChevronsRight, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AFRICA, WORLD } from "../data";
-import { enabledCategories, membersOf, unassigned } from "../domain/project";
-import type { BenchMode, Iso3 } from "../domain/types";
+import { canNest, childrenOf, directMembersOf, enabledCategories, isContainer, KIND_LABELS, membersOf, POLITY_KINDS, treeOrder, unassigned } from "../domain/project";
+import type { BenchMode, Iso3, PolityKind } from "../domain/types";
 import {
   back,
+  changeKind,
   clear,
+  nest,
   inspectTerritory,
   remove,
   rename,
@@ -99,33 +101,34 @@ function OverviewView({ close }: { close: React.ReactNode }) {
     <>
       <div className="an-head">
         <span className="sect plain" style={{ flex: 1 }}>
-          Analysis · {n} {n === 1 ? "group" : "groups"}
+          Analysis · {n} {n === 1 ? "polity" : "polities"}
         </span>
         {close}
       </div>
       <div className="an-body">
         <BenchToggle />
         <div className="grows">
-          {project.groups.map((g) => {
+          {treeOrder(project).map(({ group: g, depth }) => {
             const codes = membersOf(project, AFRICA, g.id);
             return (
-              <button key={g.id} className="grow" onClick={() => apply(selectGroup, g.id)}>
+              <button key={g.id} className="grow" style={{ marginLeft: depth * 14, width: `calc(100% - ${depth * 14}px)` }} onClick={() => apply(selectGroup, g.id)}>
                 <Swatch group={g} />
                 <span className="gn">{g.name}</span>
+                {g.kind !== "polity" && <span className="kind-tag">{KIND_LABELS[g.kind]}</span>}
                 <span className="gc">{codes.length} territories</span>
                 <span className="gv">{headlineValue(AFRICA, project, codes)}</span>
               </button>
             );
           })}
-          {n === 0 && <div className="hint">No groups yet — pick a fill and click territories on the map.</div>}
+          {n === 0 && <div className="hint">No polities yet — pick a fill and click territories on the map.</div>}
         </div>
         <div className="hint" style={{ fontSize: 11.5 }}>
-          {unassigned(project, AFRICA).length} territories unassigned · click a group for its full breakdown, or use the
+          {unassigned(project, AFRICA).length} territories unassigned · click a polity for its full breakdown, or use the
           inspect tool <Search size={11} strokeWidth={1.5} aria-label="inspect" /> and click any territory.
         </div>
         <button className="btn-sm center" onClick={() => setUi({ dialog: "compare" })}>
           <ChartColumn {...ic} />
-          Compare all groups
+          Compare all polities
         </button>
       </div>
     </>
@@ -139,8 +142,11 @@ function GroupView({ gid, close }: { gid: string; close: React.ReactNode }) {
   const [name, setName] = useState(g.name);
   useEffect(() => setName(g.name), [g.name]);
   const codes = membersOf(project, AFRICA, gid);
+  const own = directMembersOf(project, AFRICA, gid);
+  const kids = childrenOf(project, gid);
   const cards = enabledCategories(project).map((c) => groupStatCard(AFRICA, WORLD, project, c, codes));
   const pc = groupGdpPerCapitaCard(AFRICA, WORLD, project, codes);
+  const parents = project.groups.filter((x) => x.id !== gid && isContainer(x) && canNest(project, gid, x.id));
   const commit = () => {
     apply(rename, gid, name);
     if (!name.trim()) setName(g.name);
@@ -153,7 +159,7 @@ function GroupView({ gid, close }: { gid: string; close: React.ReactNode }) {
         <input
           className="inp rename"
           value={name}
-          aria-label="Group name"
+          aria-label="Polity name"
           onChange={(e) => setName(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
@@ -161,6 +167,37 @@ function GroupView({ gid, close }: { gid: string; close: React.ReactNode }) {
         {close}
       </div>
       <div className="an-body">
+        <div className="polity-meta">
+          <label className="fld">
+            <span className="lbl">Type</span>
+            <select className="inp" value={g.kind} onChange={(e) => apply(changeKind, gid, e.target.value as PolityKind)}>
+              {POLITY_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {KIND_LABELS[k]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="fld">
+            <span className="lbl">Part of</span>
+            <select className="inp" value={g.parentId ?? ""} onChange={(e) => apply(nest, gid, e.target.value || null)}>
+              <option value="">— None (independent) —</option>
+              {parents.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name} ({KIND_LABELS[x.kind].toLowerCase()})
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {isContainer(g) && (
+          <div className="hint">
+            {g.kind === "confederation"
+              ? "Members are drawn in shades of this confederation's colour."
+              : "Members keep their own colour, tinted toward this union's."}{" "}
+            Figures below include every member's territories.
+          </div>
+        )}
         <BenchToggle />
         <div className="stat-grid">
           {cards.map((c) => (
@@ -168,24 +205,48 @@ function GroupView({ gid, close }: { gid: string; close: React.ReactNode }) {
           ))}
           {pc && <StatCard c={pc} />}
         </div>
+        {isContainer(g) && (
+          <div>
+            <div className="sect">Member polities · {kids.length}</div>
+            <div className="chips">
+              {kids.map((k) => (
+                <button key={k.id} className="chip" onClick={() => apply(selectGroup, k.id)}>
+                  <Swatch group={k} size="xs" />
+                  {k.name}
+                </button>
+              ))}
+              {kids.length === 0 && (
+                <span className="hint" style={{ fontSize: 12 }}>
+                  None yet — drag polities onto this row in the legend, or set their “Part of”.
+                </span>
+              )}
+            </div>
+          </div>
+        )}
         <div>
-          <div className="sect">Members · {codes.length}</div>
+          <div className="sect">
+            {isContainer(g) ? "Own territories" : "Territories"} · {own.length}
+          </div>
           <div className="chips">
-            {codes.map((c) => (
+            {own.map((c) => (
               <button key={c} className="chip" onClick={() => apply(inspectTerritory, c, gid)}>
                 {AFRICA.byCode.get(c)?.name ?? c}
               </button>
             ))}
-            {codes.length === 0 && <span className="hint" style={{ fontSize: 12 }}>None yet — click territories on the map to add them.</span>}
+            {own.length === 0 && (
+              <span className="hint" style={{ fontSize: 12 }}>
+                {isContainer(g) ? "None held directly." : "None yet — click territories on the map to add them."}
+              </span>
+            )}
           </div>
-          {codes.length > 0 && <div className="hint" style={{ marginTop: 7 }}>Click a member for its breakdown.</div>}
+          {own.length > 0 && <div className="hint" style={{ marginTop: 7 }}>Click a territory for its breakdown.</div>}
         </div>
         <div className="row-actions">
-          <button className="btn-sm" onClick={() => apply(clear, gid)} disabled={codes.length === 0}>
-            Clear group
+          <button className="btn-sm" onClick={() => apply(clear, gid)} disabled={own.length === 0}>
+            Clear territories
           </button>
           <button className="btn-sm" onClick={() => apply(remove, gid)}>
-            Delete group
+            Delete {KIND_LABELS[g.kind].toLowerCase()}
           </button>
         </div>
       </div>

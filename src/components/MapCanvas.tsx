@@ -5,11 +5,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as R
 import { AFRICA } from "../data";
 import { valueOf } from "../domain/dataset";
 import { formatValue } from "../domain/format";
+import { subtreeIds } from "../domain/project";
 import type { Group, Iso3 } from "../domain/types";
 import { loadShapes, VIEW_H, VIEW_W, type MapShapes } from "../map/render";
 import { clickTerritory, deselect } from "../state/editor";
 import { useEditor } from "../state/store";
-import { ic } from "./common";
+import { ic, usePolityColors } from "./common";
 import { ContextMenu, type MenuAt } from "./ContextMenu";
 
 /** Pattern ids are index-based so ids loaded from storage never reach an SVG id/url(). */
@@ -35,19 +36,19 @@ function useShapes() {
   return { shapes, error };
 }
 
-function PatternDefs({ groups }: { groups: Group[] }) {
+function PatternDefs({ groups, colors }: { groups: Group[]; colors: Map<string, string> }) {
   return (
     <defs>
       {groups.map((g, i) =>
         g.pattern === "stripes" ? (
           <pattern key={g.id} id={patternId(i)} patternUnits="userSpaceOnUse" width={7} height={7} patternTransform="rotate(45)">
             <rect width={7} height={7} fill="#fff" />
-            <line x1={0} y1={0} x2={0} y2={7} stroke={g.color} strokeWidth={3} />
+            <line x1={0} y1={0} x2={0} y2={7} stroke={colors.get(g.id) ?? g.color} strokeWidth={3} />
           </pattern>
         ) : g.pattern === "dots" ? (
           <pattern key={g.id} id={patternId(i)} patternUnits="userSpaceOnUse" width={6} height={6}>
             <rect width={6} height={6} fill="#fff" />
-            <circle cx={3} cy={3} r={1.4} fill={g.color} />
+            <circle cx={3} cy={3} r={1.4} fill={colors.get(g.id) ?? g.color} />
           </pattern>
         ) : null,
       )}
@@ -113,20 +114,24 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
   const zoomBy = (k: number) => svgRef.current && zoomRef.current?.scaleBy(select(svgRef.current), k);
   const zoomReset = () => svgRef.current && zoomRef.current?.transform(select(svgRef.current), zoomIdentity);
 
+  const colors = usePolityColors();
   const fills = useMemo(() => {
-    const byGroup = new Map(project.groups.map((g, i) => [g.id, g.pattern === "solid" ? g.color : `url(#${patternId(i)})`]));
+    const byGroup = new Map(
+      project.groups.map((g, i) => [g.id, g.pattern === "solid" ? (colors.get(g.id) ?? g.color) : `url(#${patternId(i)})`]),
+    );
     return (code: Iso3) => {
       const gid = project.members[code];
       return (gid && byGroup.get(gid)) || "#fff";
     };
-  }, [project.groups, project.members]);
+  }, [project.groups, project.members, colors]);
 
-  // Active group's territories render last so their outline sits on top.
+  // The active polity's territories (including nested polities') render last so their outline sits on top.
+  const activeIds = useMemo(() => (activeId ? subtreeIds(project, activeId) : new Set<string>()), [project, activeId]);
   const ordered = useMemo(() => {
     if (!shapes) return [];
-    const isActive = (c: Iso3) => activeId !== null && project.members[c] === activeId;
+    const isActive = (c: Iso3) => activeIds.has(project.members[c] ?? "");
     return [...shapes.territories.filter((t) => !isActive(t.code)), ...shapes.territories.filter((t) => isActive(t.code))];
-  }, [shapes, project.members, activeId]);
+  }, [shapes, project.members, activeIds]);
 
   const relPos = (e: { clientX: number; clientY: number }) => {
     const r = wrapRef.current!.getBoundingClientRect();
@@ -161,12 +166,12 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
           if (!(e.target as Element).classList.contains("territory")) apply(deselect);
         }}
       >
-        <PatternDefs groups={project.groups} />
+        <PatternDefs groups={project.groups} colors={colors} />
         <g transform={transform.toString()}>
           {shapes && <path className="graticule" d={shapes.graticule} />}
           {ordered.map(({ code, d }) => {
             const name = AFRICA.byCode.get(code)?.name ?? code;
-            const active = activeId !== null && project.members[code] === activeId;
+            const active = activeIds.has(project.members[code] ?? "");
             return (
               <path
                 key={code}

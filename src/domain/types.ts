@@ -73,12 +73,27 @@ export type WorldBenchmarks = IndicatorValues & { countries: number };
 
 export type Pattern = "solid" | "stripes" | "dots";
 
+/**
+ * - polity:        an ordinary polity; owns territories.
+ * - confederation: a large polity made of member polities; members are drawn in shades of its colour.
+ * - union:         a grouping of sovereign polities; members keep their own colour, tinted toward the union's.
+ * Confederations and unions may also own territories directly and may nest (e.g. a union of confederations).
+ */
+export type PolityKind = "polity" | "confederation" | "union";
+
+/**
+ * A legend entry ("polity" in the UI; `Group` in code). Polities form a forest:
+ * each has at most one parent, which must be a confederation or union.
+ */
 export interface Group {
   id: string;
   name: string;
   /** Concrete CSS color string (hex or oklch), never a CSS variable, so exports render correctly. */
   color: string;
   pattern: Pattern;
+  kind: PolityKind;
+  /** The confederation or union this polity belongs to, or null for a top-level polity. */
+  parentId: string | null;
 }
 
 export type BenchMode = "scope" | "world" | "both";
@@ -95,9 +110,9 @@ export interface Project {
   datasetId: string;
   title: string;
   caption: string;
-  /** Legend order. */
+  /** Legend order (siblings are shown in this order under their parent). */
   groups: Group[];
-  /** Territory -> group id. A territory belongs to at most one group. */
+  /** Territory -> the polity that directly owns it. A territory belongs to at most one polity. */
   members: Record<Iso3, string>;
   categories: Record<CategoryKey, CategorySetting>;
   /** Category shown as the one-number summary on each legend row. */

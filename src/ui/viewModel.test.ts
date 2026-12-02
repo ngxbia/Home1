@@ -61,7 +61,7 @@ describe("territory cards", () => {
     expect(c.rank).toBe(`#1/${ds.territories.length}`);
     expect(c.parts.map((x) => x.text)).toEqual([`15.5% of Africa`, "2.8% of World"]); // NGA is unassigned
     const k = territoryStatCard(ds, wb, p, "KEN", "life");
-    expect(k.parts[0]!.text).toMatch(/ vs group$/);
+    expect(k.parts[0]!.text).toMatch(/ vs polity$/);
   });
   it("GDP per capita has a rank", () => {
     expect(territoryGdpPerCapitaCard(ds, wb, p, "ZAF")?.rank).toMatch(/^#\d+\/50$/);

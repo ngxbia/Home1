@@ -1,11 +1,11 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AFRICA, WORLD } from "../data";
-import { enabledCategories } from "../domain/project";
+import { enabledCategories, treeOrder } from "../domain/project";
 import { groupStatsCsv, presetCommentary } from "../domain/report";
 import { useEditor } from "../state/store";
 import { compareChart, compareTable, swatchStyle } from "../ui/viewModel";
-import { Corners, ic, Swatch } from "./common";
+import { Corners, ic, Swatch, usePolityColors } from "./common";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -69,6 +69,7 @@ export function Dialogs() {
 
 function CompareDialog({ onClose }: { onClose: () => void }) {
   const project = useEditor((s) => s.project);
+  const colors = usePolityColors();
   const rows = compareTable(AFRICA, WORLD, project);
   const charts = enabledCategories(project)
     .map((c) => ({ c, chart: compareChart(AFRICA, project, c) }))
@@ -76,10 +77,10 @@ function CompareDialog({ onClose }: { onClose: () => void }) {
   const [text, setText] = useState(() => presetCommentary(AFRICA, WORLD, project));
   const scope = AFRICA.meta.scopeLabel;
   return (
-    <Dialog title="Compare groups" onClose={onClose}>
+    <Dialog title="Compare polities" onClose={onClose}>
       <div className="dlg-body">
         {project.groups.length === 0 ? (
-          <p className="hint">No groups yet. Add a group and assign territories to compare them.</p>
+          <p className="hint">No polities yet. Add a polity and assign territories to compare them.</p>
         ) : (
           <>
             <div className="charts">
@@ -90,11 +91,11 @@ function CompareDialog({ onClose }: { onClose: () => void }) {
                   </div>
                   {chart!.bars.map((b) => (
                     <div className="mrow" key={b.group.id}>
-                      <span className="mname" title={b.group.name}>
+                      <span className="mname" title={b.group.name} style={{ paddingLeft: b.depth * 10 }}>
                         {b.group.name}
                       </span>
                       <span className="mbar" aria-hidden="true">
-                        <i style={{ width: `${b.percent}%`, ...swatchStyle(b.group) }} />
+                        <i style={{ width: `${b.percent}%`, ...swatchStyle({ color: colors.get(b.group.id) ?? b.group.color, pattern: b.group.pattern }) }} />
                       </span>
                       <b className="mval">{b.value}</b>
                     </div>
@@ -106,8 +107,9 @@ function CompareDialog({ onClose }: { onClose: () => void }) {
               <thead>
                 <tr>
                   <th scope="col">Category · aggregation</th>
-                  {project.groups.map((g) => (
-                    <th scope="col" key={g.id}>
+                  {treeOrder(project).map(({ group: g, depth }) => (
+                    <th scope="col" key={g.id} title={g.parentId ? `Part of ${project.groups.find((x) => x.id === g.parentId)?.name ?? ""}` : undefined}>
+                      {depth > 0 && <span className="muted">{"›".repeat(depth)} </span>}
                       <Swatch group={g} style={{ verticalAlign: -2 }} /> {g.name}
                     </th>
                   ))}
@@ -162,7 +164,8 @@ function CompareDialog({ onClose }: { onClose: () => void }) {
         </div>
         <div className="disclaimer">
           World benchmarks are fixed reference values (totals; averages for rates); {scope} = the {AFRICA.territories.length}{" "}
-          mapped territories. {AFRICA.meta.disclaimer}
+          mapped territories. A confederation's or union's column includes all its members (shown indented after it), so
+          those columns overlap. {AFRICA.meta.disclaimer}
         </div>
       </div>
     </Dialog>
@@ -192,7 +195,7 @@ function ExportDialog({ onClose }: { onClose: () => void }) {
         <button className="btn-sm between" onClick={downloadCsv}>
           Group statistics as CSV<span className="ok">Download</span>
         </button>
-        <div className="hint">The CSV includes the dataset disclaimer. {AFRICA.meta.placeholder && "Figures are placeholders."}</div>
+        <div className="hint">The CSV has one row per polity with its type and parent, plus the dataset disclaimer. {AFRICA.meta.placeholder && "Figures are placeholders."}</div>
       </div>
     </Dialog>
   );

@@ -27,7 +27,17 @@ Analysts, students, journalists, policy and advisory teams who want to **sketch 
 - Zoom 1×–8× with wheel/drag and the +, −, reset buttons. Active group's territories get a darker, thicker outline and render on top.
 - Cursor reflects mode (crosshair / pointer / not-allowed).
 
+### Polities, confederations and unions
+- Legend entries are **polities** (`Group` in code). Each has a kind: **polity**, **confederation** (a large polity made of member polities) or **union** (a grouping of sovereign polities).
+- A polity belongs to at most one confederation or union (`parentId`); confederations and unions can nest (e.g. a union of confederations). Only confederations and unions can have members; cycles are impossible.
+- A confederation's or union's figures cover every territory of every member plus any it holds directly; nothing is counted twice.
+- Colours: confederation members are drawn in evenly spaced shades of the confederation's drawn colour; union members keep their own colour, tinted 30% toward the union's (`polityColors`). Applied recursively.
+- Deleting a confederation/union moves its members up a level; turning one into a plain polity does the same.
+- Compare and CSV list every polity in legend tree order (parents' columns include their members'); preset commentary compares top-level polities only.
+
 ### Legend
+- Rows form a tree (indented under their confederation/union, which can be collapsed). New **Polity / Confederation / Union** buttons.
+- Drag a row onto another row to place it before that row (and into the same parent); drag onto the lower part of a confederation/union row to nest it inside.
 - One row per group, in legend order: drag handle, swatch (fill/pattern), name, member count, **headline stat** value.
 - Click a row → it becomes the active paint group and the analysis panel shows it.
 - Double-click the name → inline rename (Enter commits, Escape cancels, blur commits; empty names are ignored).
@@ -47,7 +57,7 @@ Analysts, students, journalists, policy and advisory teams who want to **sketch 
 ### Analysis panel (floating, toggle from the toolbar, closable)
 Three views with a back button:
 1. **Overview:** "Analysis · N groups"; benchmark toggle (vs Africa / vs World / Both); each group with swatch, name, member count, headline value (click → group view); count of unassigned territories; "Compare all groups" button.
-2. **Group view:** editable name; benchmark toggle; a two-column grid of stat cards, one per enabled category: label + aggregation, value, comparison line (shares for sums of additive data; differences for means and intensive data), plus "max: Tanzania (22)" for lake sums; a **GDP per capita (Σ÷Σ)** card when population and GDP are both enabled; member chips (click → territory view); *Clear group*, *Delete group*.
+2. **Polity view:** editable name; Type (polity/confederation/union) and Part of selects; benchmark toggle; a two-column grid of stat cards, one per enabled category: label + aggregation, value, comparison line (shares for sums of additive data; differences for means and intensive data), plus "max: Tanzania (22)" for lake sums; a **GDP per capita (Σ÷Σ)** card when population and GDP are both enabled; member chips (click → territory view); *Clear group*, *Delete group*.
 3. **Territory view:** name, group chip (click → group view); per category: rank (#n/N), value, comparisons vs group / scope / world; GDP per capita with rank; note that ranks are within the mapped territories.
 
 ### Compare dialog
