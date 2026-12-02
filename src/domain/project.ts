@@ -7,12 +7,7 @@ import type { BenchMode, CategoryKey, CategorySetting, Dataset, Group, Iso3, Pat
  * keep undo history by holding previous values.
  */
 
-/** Swatch palette: the Industry accent ramp, then muted OKLCH hues, then greys. Concrete values only. */
-export const SWATCHES: readonly string[] = [
-  "#d6ebff", "#b5d9fd", "#5980a6", "#416180", "#2c455d", "#1d2d3d",
-  ...[0.78, 0.62, 0.46].flatMap((l) => [255, 215, 175, 135, 85, 45, 315].map((h) => `oklch(${l} 0.055 ${h})`)),
-  ...[0.85, 0.7, 0.55, 0.4, 0.25].map((l) => `oklch(${l} 0.012 250)`),
-];
+/* The fill palette (colour families) lives in ./color.ts. */
 
 export const DEFAULT_COLOR = "#5980a6";
 

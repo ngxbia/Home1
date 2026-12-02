@@ -100,6 +100,13 @@ describe("groups", () => {
     expect(s.ui).toMatchObject({ mode: "paint", view: { type: "group", gid: g.id } });
   });
 
+  it("picking a colour stores it as hex and records it as recent (unless it is a live preview)", () => {
+    const s = pickColor(selectGroup(demo(), "g1"), "#ABCDEF");
+    expect(activeGroup(s)!.color).toBe("#abcdef");
+    expect(s.ui.recentColors).toEqual(["#abcdef"]);
+    expect(pickColor(s, "#123456", false).ui.recentColors).toEqual(["#abcdef"]);
+  });
+
   it("swatch and pattern recolour the active group, or create one", () => {
     expect(activeGroup(pickColor(selectGroup(demo(), "g1"), "#2c455d"))!.color).toBe("#2c455d");
     const s = pickPattern(empty(), "dots");

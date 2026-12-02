@@ -37,7 +37,7 @@ Analysts, students, journalists, policy and advisory teams who want to **sketch 
 - Caption shown under the legend.
 
 ### Paint panel
-- Swatch click recolours the active group (creating one if none). Palette = Industry accent ramp + muted OKLCH hues + greys (`SWATCHES` in `src/domain/project.ts`).
+- Fill: a row of colour families (Steel = the Industry accent ramp, then reds, oranges, yellows, limes, greens, teals, cyans, blues, indigos, purples, pinks, browns, greys); clicking a family shows its 9 shades, light to dark (`COLOR_FAMILIES` in `src/domain/color.ts`). A **Custom…** picker takes any colour; a **Recent** row lists the last 12 colours used (saved per browser). Swatch click recolours the active group (creating one if none). Colours are stored as `#rrggbb`.
 - Pattern: solid, stripes (45°), dots. Patterns use the group colour on white.
 
 ### Data categories

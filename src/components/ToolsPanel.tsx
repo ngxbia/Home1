@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronsLeft, ChevronsRight, Map as MapIcon } from "lucide-react";
 import { AFRICA } from "../data";
 import { AGG_LABELS, CATEGORIES, CATEGORY_ORDER } from "../domain/categories";
-import { DEFAULT_COLOR, SWATCHES } from "../domain/project";
+import { COLOR_FAMILIES, familyOf, toHex } from "../domain/color";
+import { DEFAULT_COLOR } from "../domain/project";
 import type { Aggregation, Pattern } from "../domain/types";
 import { activeGroup, pickColor, pickPattern, setAggregation, setText, toggleCategory } from "../state/editor";
 import { useEditor } from "../state/store";
@@ -64,7 +66,27 @@ function PaintControls() {
   const state = useEditor((s) => s);
   const apply = useEditor((s) => s.apply);
   const g = activeGroup(state);
-  const color = g?.color ?? DEFAULT_COLOR;
+  const hex = toHex(g?.color ?? DEFAULT_COLOR);
+  const recent = state.ui.recentColors;
+
+  // Open the family that holds the active colour; otherwise keep the last one opened.
+  const [famId, setFamId] = useState(() => familyOf(hex)?.id ?? "steel");
+  useEffect(() => {
+    const f = familyOf(hex);
+    if (f) setFamId(f.id);
+  }, [hex]);
+  const fam = COLOR_FAMILIES.find((f) => f.id === famId) ?? COLOR_FAMILIES[0]!;
+
+  // The custom picker previews live while dragging and records the colour as recent when the pick is final.
+  const pickerRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const el = pickerRef.current;
+    if (!el) return;
+    const done = () => apply(pickColor, el.value, true);
+    el.addEventListener("change", done);
+    return () => el.removeEventListener("change", done);
+  }, [apply]);
+
   return (
     <div className="fld">
       <div className="sect">Paint</div>
@@ -74,24 +96,62 @@ function PaintControls() {
             Painting: <Swatch group={g} /> <b>{g.name}</b>
           </>
         ) : (
-          <span className="muted">No active group — pick a fill or add one.</span>
+          <span className="muted">Nothing selected — pick a fill to start a new polity, or click one in the legend.</span>
         )}
       </div>
       <div className="fld">
         <span className="lbl">Fill</span>
-        <div className="swatchrow" role="group" aria-label="Fill colour">
-          {SWATCHES.map((c) => (
+        <div className="famrow" role="group" aria-label="Colour family">
+          {COLOR_FAMILIES.map((f) => (
+            <button
+              key={f.id}
+              className="fam"
+              style={{ backgroundColor: f.chip }}
+              aria-label={f.label}
+              aria-pressed={f.id === famId}
+              title={f.label}
+              onClick={() => setFamId(f.id)}
+            />
+          ))}
+        </div>
+        <div className="swatchrow shades" role="group" aria-label={`${fam.label}: shades, light to dark`}>
+          {fam.shades.map((c, i) => (
             <button
               key={c}
               className="sw"
               style={{ backgroundColor: c }}
-              aria-label={`Colour ${c}`}
-              aria-pressed={g?.color === c}
+              aria-label={`${fam.label} ${i + 1} of ${fam.shades.length} (${c})`}
+              aria-pressed={hex === c}
               title={c}
               onClick={() => apply(pickColor, c)}
             />
           ))}
         </div>
+        <div className="custom-row">
+          <label className="custom" title="Any colour">
+            <input ref={pickerRef} type="color" value={hex} onChange={(e) => apply(pickColor, e.target.value, false)} />
+            Custom…
+          </label>
+          <code className="hex">{hex}</code>
+        </div>
+        {recent.length > 0 && (
+          <>
+            <span className="lbl">Recent</span>
+            <div className="swatchrow" role="group" aria-label="Recently used colours">
+              {recent.map((c) => (
+                <button
+                  key={c}
+                  className="sw"
+                  style={{ backgroundColor: c }}
+                  aria-label={`Recent colour ${c}`}
+                  aria-pressed={hex === c}
+                  title={c}
+                  onClick={() => apply(pickColor, c)}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <div className="fld">
         <span className="lbl">Pattern</span>
@@ -100,7 +160,7 @@ function PaintControls() {
             <button
               key={p}
               className="pt"
-              style={swatchStyle({ color, pattern: p })}
+              style={swatchStyle({ color: hex, pattern: p })}
               aria-label={label}
               aria-pressed={g?.pattern === p}
               title={label}
@@ -109,7 +169,7 @@ function PaintControls() {
           ))}
         </div>
       </div>
-      <div className="hint">Click territories to assign them to the active group. Click again to unassign.</div>
+      <div className="hint">Click territories to assign them to the active polity. Click again to unassign.</div>
     </div>
   );
 }

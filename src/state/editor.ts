@@ -11,6 +11,7 @@ import {
   unassign,
   updateGroup,
 } from "../domain/project";
+import { pushRecent, toHex } from "../domain/color";
 import type { Aggregation, BenchMode, CategoryKey, Iso3, Pattern, Project } from "../domain/types";
 
 /**
@@ -37,6 +38,8 @@ export interface UiState {
   analysisOpen: boolean;
   leftOpen: boolean;
   dialog: DialogId | null;
+  /** Recently used fill colours, newest first (a per-browser preference, saved separately from the project). */
+  recentColors: string[];
 }
 
 export interface EditorState {
@@ -44,8 +47,9 @@ export interface EditorState {
   ui: UiState;
 }
 
-export function initialUi(project: Project): UiState {
+export function initialUi(project: Project, recentColors: string[] = []): UiState {
   return {
+    recentColors,
     activeGroupId: project.groups[0]?.id ?? null,
     mode: "paint",
     view: { type: "overview" },
@@ -130,10 +134,15 @@ export function showGroup(s: EditorState, gid: string): EditorState {
   return withUi(s, { view: { type: "group", gid }, analysisOpen: true });
 }
 
-/** Swatch click: recolour the active group, creating one in that colour if none. */
-export function pickColor(s: EditorState, color: string): EditorState {
-  const [s2, gid] = ensureActive(s, { color });
-  return withProject(s2, updateGroup(s2.project, gid, { color }));
+/**
+ * Swatch click: recolour the active group, creating one in that colour if none.
+ * `record: false` is for live previews (dragging in the custom picker); the final pick records it as recent.
+ */
+export function pickColor(s: EditorState, color: string, record = true): EditorState {
+  const hex = toHex(color, color);
+  const [s2, gid] = ensureActive(s, { color: hex });
+  const next = withProject(s2, updateGroup(s2.project, gid, { color: hex }));
+  return record ? withUi(next, { recentColors: pushRecent(next.ui.recentColors, hex) }) : next;
 }
 
 export function pickPattern(s: EditorState, pattern: Pattern): EditorState {

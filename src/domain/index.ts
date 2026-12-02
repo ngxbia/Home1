@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./categories";
+export * from "./color";
 export * from "./dataset";
 export * from "./aggregate";
 export * from "./benchmarks";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultProject } from "../domain/project";
 import { africa } from "../test/fixtures";
-import { loadProject, saveProject, STORAGE_KEY, type KeyValueStore } from "./persist";
+import { loadProject, loadRecent, RECENT_KEY, saveProject, saveRecent, STORAGE_KEY, type KeyValueStore } from "./persist";
 
 const memory = (init: Record<string, string> = {}): KeyValueStore & { data: Record<string, string> } => {
   const data = { ...init };
@@ -42,5 +42,17 @@ describe("project persistence", () => {
     };
     expect(loadProject(broken, ds)).toEqual(defaultProject());
     expect(() => saveProject(broken, defaultProject())).not.toThrow();
+  });
+});
+
+describe("recent colours persistence", () => {
+  it("round-trips and drops anything that is not a hex colour", () => {
+    const store = memory();
+    saveRecent(store, ["#aabbcc", "#112233"]);
+    expect(loadRecent(store)).toEqual(["#aabbcc", "#112233"]);
+    const bad = memory({ [RECENT_KEY]: JSON.stringify(["#AABBCC", "url(evil)", 3, "var(--x)"]) });
+    expect(loadRecent(bad)).toEqual(["#aabbcc"]);
+    expect(loadRecent(memory({ [RECENT_KEY]: "nope" }))).toEqual([]);
+    expect(loadRecent(null)).toEqual([]);
   });
 });
