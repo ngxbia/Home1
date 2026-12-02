@@ -1,0 +1,196 @@
+import {
+  addGroup,
+  assign,
+  clearGroup,
+  deleteGroup,
+  renameGroup,
+  reorderGroups,
+  setBench,
+  setCategory,
+  toggleMembership,
+  unassign,
+  updateGroup,
+} from "../domain/project";
+import type { Aggregation, BenchMode, CategoryKey, Iso3, Pattern, Project } from "../domain/types";
+
+/**
+ * Editor state = the user's Project plus transient UI state.
+ * Every function here is pure (state in → new state out) so the interaction
+ * rules from docs/PRD.md can be unit-tested without a DOM. The zustand store
+ * in ./store.ts only wires these to React.
+ */
+
+export type Mode = "paint" | "erase" | "inspect";
+
+export type AnalysisView =
+  | { type: "overview" }
+  | { type: "group"; gid: string }
+  /** `from` is the group view we came from, so Back returns there. */
+  | { type: "territory"; code: Iso3; from?: string };
+
+export type DialogId = "compare" | "export";
+
+export interface UiState {
+  activeGroupId: string | null;
+  mode: Mode;
+  view: AnalysisView;
+  analysisOpen: boolean;
+  leftOpen: boolean;
+  dialog: DialogId | null;
+}
+
+export interface EditorState {
+  project: Project;
+  ui: UiState;
+}
+
+export function initialUi(project: Project): UiState {
+  return {
+    activeGroupId: project.groups[0]?.id ?? null,
+    mode: "paint",
+    view: { type: "overview" },
+    analysisOpen: true,
+    leftOpen: true,
+    dialog: null,
+  };
+}
+
+const withProject = (s: EditorState, project: Project): EditorState =>
+  project === s.project ? s : { ...s, project };
+const withUi = (s: EditorState, patch: Partial<UiState>): EditorState => ({ ...s, ui: { ...s.ui, ...patch } });
+
+/** The active group, if it still exists. */
+export function activeGroup(s: EditorState) {
+  return s.project.groups.find((g) => g.id === s.ui.activeGroupId) ?? null;
+}
+
+/** Creates a group, makes it active, switches to paint mode and shows it in the analysis panel. */
+export function newGroup(s: EditorState, init: { color?: string; pattern?: Pattern } = {}): EditorState {
+  const { project, id } = addGroup(s.project, init);
+  return { project, ui: { ...s.ui, activeGroupId: id, mode: "paint", view: { type: "group", gid: id } } };
+}
+
+/** Returns state with an active group, creating one if needed. */
+function ensureActive(s: EditorState, init: { color?: string; pattern?: Pattern } = {}): [EditorState, string] {
+  const g = activeGroup(s);
+  if (g) return [s, g.id];
+  const next = newGroup(s, init);
+  return [next, next.ui.activeGroupId!];
+}
+
+/** A click on a territory, according to the current mode. */
+export function clickTerritory(s: EditorState, code: Iso3): EditorState {
+  switch (s.ui.mode) {
+    case "inspect":
+      return inspectTerritory(s, code);
+    case "erase":
+      return withProject(s, unassign(s.project, code));
+    case "paint": {
+      const [s2, gid] = ensureActive(s);
+      return withProject(s2, toggleMembership(s2.project, code, gid));
+    }
+  }
+}
+
+export function inspectTerritory(s: EditorState, code: Iso3, from?: string): EditorState {
+  return withUi(s, { view: from ? { type: "territory", code, from } : { type: "territory", code }, analysisOpen: true });
+}
+
+/** Context menu: assign to the active group (no toggle). */
+export function assignToActive(s: EditorState, code: Iso3): EditorState {
+  const g = activeGroup(s);
+  return g ? withProject(s, assign(s.project, code, g.id)) : s;
+}
+
+export function removeTerritory(s: EditorState, code: Iso3): EditorState {
+  return withProject(s, unassign(s.project, code));
+}
+
+/** Context menu "Start painting with this fill": make the territory's group active. */
+export function paintWithGroupOf(s: EditorState, code: Iso3): EditorState {
+  const gid = s.project.members[code];
+  if (!gid) return s;
+  return withUi(s, { activeGroupId: gid, mode: "paint" });
+}
+
+/** Legend row / overview row click: activate and show the group. */
+export function selectGroup(s: EditorState, gid: string): EditorState {
+  if (!s.project.groups.some((g) => g.id === gid)) return s;
+  return withUi(s, { activeGroupId: gid, view: { type: "group", gid }, analysisOpen: true });
+}
+
+export function showGroup(s: EditorState, gid: string): EditorState {
+  return withUi(s, { view: { type: "group", gid }, analysisOpen: true });
+}
+
+/** Swatch click: recolour the active group, creating one in that colour if none. */
+export function pickColor(s: EditorState, color: string): EditorState {
+  const [s2, gid] = ensureActive(s, { color });
+  return withProject(s2, updateGroup(s2.project, gid, { color }));
+}
+
+export function pickPattern(s: EditorState, pattern: Pattern): EditorState {
+  const [s2, gid] = ensureActive(s, { pattern });
+  return withProject(s2, updateGroup(s2.project, gid, { pattern }));
+}
+
+export function rename(s: EditorState, gid: string, name: string): EditorState {
+  return withProject(s, renameGroup(s.project, gid, name));
+}
+
+export function clear(s: EditorState, gid: string): EditorState {
+  return withProject(s, clearGroup(s.project, gid));
+}
+
+/** Delete a group: its territories become unassigned; the active group falls back to the first remaining one. */
+export function remove(s: EditorState, gid: string): EditorState {
+  const project = deleteGroup(s.project, gid);
+  const activeGroupId = s.ui.activeGroupId === gid ? (project.groups[0]?.id ?? null) : s.ui.activeGroupId;
+  return { project, ui: { ...s.ui, activeGroupId, view: { type: "overview" } } };
+}
+
+export function reorder(s: EditorState, fromId: string, toId: string): EditorState {
+  const from = s.project.groups.findIndex((g) => g.id === fromId);
+  const to = s.project.groups.findIndex((g) => g.id === toId);
+  return withProject(s, reorderGroups(s.project, from, to));
+}
+
+export function toggleCategory(s: EditorState, cat: CategoryKey): EditorState {
+  return withProject(s, setCategory(s.project, cat, { on: !s.project.categories[cat].on }));
+}
+
+export function setAggregation(s: EditorState, cat: CategoryKey, agg: Aggregation): EditorState {
+  return withProject(s, setCategory(s.project, cat, { agg }));
+}
+
+export function setHeadline(s: EditorState, cat: CategoryKey): EditorState {
+  return s.project.categories[cat].on ? withProject(s, { ...s.project, headline: cat }) : s;
+}
+
+export function setBenchMode(s: EditorState, bench: BenchMode): EditorState {
+  return withProject(s, setBench(s.project, bench));
+}
+
+export function setText(s: EditorState, field: "title" | "caption", value: string): EditorState {
+  return withProject(s, { ...s.project, [field]: value });
+}
+
+/** Back button in the analysis panel. */
+export function back(s: EditorState): EditorState {
+  const v = s.ui.view;
+  if (v.type === "territory" && v.from && s.project.groups.some((g) => g.id === v.from)) {
+    return withUi(s, { view: { type: "group", gid: v.from } });
+  }
+  return withUi(s, { view: { type: "overview" } });
+}
+
+/** Resolves a view that points at something that no longer exists (e.g. a deleted group). */
+export function resolvedView(s: EditorState): AnalysisView {
+  const v = s.ui.view;
+  if (v.type === "group" && !s.project.groups.some((g) => g.id === v.gid)) return { type: "overview" };
+  return v;
+}
+
+export function setMode(s: EditorState, mode: Mode): EditorState {
+  return withUi(s, { mode });
+}
