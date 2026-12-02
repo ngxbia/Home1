@@ -2,7 +2,8 @@ import { aggregate, gdpPerCapita, scalar } from "./aggregate";
 import { scopeGdpPerCapita, scopeReference, worldGdpPerCapita } from "./benchmarks";
 import { AGG_LABELS, CATEGORIES } from "./categories";
 import { formatAgg, formatShare, formatUsd, formatValue } from "./format";
-import { enabledCategories, membersOf } from "./project";
+import { enabledCategories, KIND_LABELS, membersOf, treeOrder, unitsOf } from "./project";
+import { unitName } from "./dataset";
 import type { Dataset, Project, WorldBenchmarks } from "./types";
 
 /**
@@ -17,17 +18,23 @@ const csvCell = (x: string | number) => {
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 
-/** One row per group; numbers are raw (unformatted) so spreadsheets can use them. */
+/**
+ * One row per polity, in legend (tree) order; numbers are raw (unformatted) so spreadsheets can use them.
+ * A confederation's or union's figures include all its members, so rows of nested polities overlap their parent's.
+ */
 export function groupStatsCsv(ds: Dataset, p: Project): string {
   const cats = enabledCategories(p);
+  const byId = new Map(p.groups.map((g) => [g.id, g]));
   const rows: (string | number)[][] = [
-    ["Group", "Territories", ...cats.map((c) => `${CATEGORIES[c].label} (${AGG_LABELS[p.categories[c].agg]})`)],
+    ["Polity", "Type", "Part of", "Territories", ...cats.map((c) => `${CATEGORIES[c].label} (${AGG_LABELS[p.categories[c].agg]})`)],
   ];
-  for (const g of p.groups) {
+  for (const { group: g } of treeOrder(p)) {
     const codes = membersOf(p, ds, g.id);
     rows.push([
       g.name,
-      codes.length,
+      KIND_LABELS[g.kind],
+      g.parentId ? (byId.get(g.parentId)?.name ?? "") : "",
+      unitsOf(p, ds, g.id).length,
       ...cats.map((c) => {
         const r = aggregate(ds, codes, c, p.categories[c].agg);
         if (!r) return "";
@@ -42,10 +49,16 @@ export function groupStatsCsv(ds: Dataset, p: Project): string {
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
-/** Deterministic, data-only commentary (no AI). Mirrors the prototype's preset text. */
+/**
+ * Deterministic, data-only commentary (no AI). Mirrors the prototype's preset text.
+ * Compares top-level polities only, since nested ones are already counted inside their parent.
+ */
 export function presetCommentary(ds: Dataset, world: WorldBenchmarks, p: Project): string {
-  const gs = p.groups.map((g) => ({ g, codes: membersOf(p, ds, g.id) })).filter((x) => x.codes.length);
-  if (!gs.length) return "No populated groups yet — assign territories to legend groups to generate commentary.";
+  const gs = p.groups
+    .filter((g) => g.parentId === null)
+    .map((g) => ({ g, codes: membersOf(p, ds, g.id) }))
+    .filter((x) => x.codes.length);
+  if (!gs.length) return "No populated polities yet — assign territories to legend polities to generate commentary.";
   const val = (codes: string[], cat: "pop" | "gdp" | "life", how: "sum" | "wavg") =>
     scalar(aggregate(ds, codes, cat, how)) ?? 0;
   const by = (cat: "pop" | "gdp" | "life", how: "sum" | "wavg") =>
@@ -57,7 +70,7 @@ export function presetCommentary(ds: Dataset, world: WorldBenchmarks, p: Project
   const scopePop = scopeReference(ds, "pop", "sum");
   const popV = val(p0.codes, "pop", "sum");
   s.push(
-    `${p0.g.name} is the most populous grouping at ${formatValue("pop", popV)}` +
+    `${p0.g.name} is the most populous polity at ${formatValue("pop", popV)}` +
       (scopePop ? ` (${formatShare(popV / scopePop)} of ${scope}).` : "."),
   );
 
@@ -114,7 +127,8 @@ export function commentaryPayload(ds: Dataset, world: WorldBenchmarks, p: Projec
       }
       const pc = gdpPerCapita(ds, codes);
       if (pc) stats["GDP per capita"] = formatUsd(pc.value);
-      return { group: g.name, territories: codes.map((c) => ds.byCode.get(c)?.name ?? c), stats };
+      const parent = g.parentId ? p.groups.find((x) => x.id === g.parentId)?.name : undefined;
+      return { polity: g.name, type: KIND_LABELS[g.kind], partOf: parent ?? null, territories: codes.map((c) => unitName(ds, c)), stats };
     }),
     context: {
       [ds.meta.scopeLabel]: {
@@ -138,7 +152,7 @@ export function commentaryPayload(ds: Dataset, world: WorldBenchmarks, p: Projec
 
 export function commentaryPrompt(payload: ReturnType<typeof commentaryPayload>): string {
   return [
-    `You are a concise, careful data analyst. Compare these user-defined groupings of territories in ${payload.scope}.`,
+    `You are a concise, careful data analyst. Compare these user-defined polities (groupings of territories) in ${payload.scope}. A polity with partOf set is a member of that confederation or union and is already included in its figures.`,
     "Write 4–6 plain sentences of comparative commentary: no headers, no lists, no markdown.",
     "Note contrasts in scale, prosperity and longevity. Do not speculate about causes you cannot see in the data.",
     payload.placeholderData

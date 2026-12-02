@@ -31,7 +31,7 @@ export function formatUsd(v: number): string {
   return "$" + Math.round(v).toLocaleString("en-US");
 }
 
-const REF_LABEL = { group: "group", world: "World" } as const;
+const REF_LABEL = { group: "polity", world: "World" } as const;
 
 /** "12.4% of Africa", "+2.3 yrs vs World". `scopeLabel` names the mapped area. */
 export function formatComparison(cat: CategoryKey, c: Comparison, scopeLabel: string): string {
