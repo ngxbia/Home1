@@ -6,6 +6,7 @@ import {
   assignToActive,
   back,
   clickTerritory,
+  deselect,
   initialUi,
   inspectTerritory,
   newGroup,
@@ -44,11 +45,24 @@ describe("paint mode", () => {
     expect(s.project.members.KEN).toBe("g1");
   });
 
-  it("creates a group first when there is no active group", () => {
-    const s = clickTerritory(empty(), "NGA");
-    expect(s.project.groups).toHaveLength(1);
-    expect(s.ui.activeGroupId).toBe(s.project.groups[0]!.id);
-    expect(s.project.members.NGA).toBe(s.ui.activeGroupId);
+  it("with nothing selected, a click shows the breakdown and changes nothing", () => {
+    const base = deselect(demo());
+    const s = clickTerritory(base, "NGA");
+    expect(s.project).toBe(base.project);
+    expect(s.ui.view).toEqual({ type: "territory", code: "NGA" });
+    expect(clickTerritory(empty(), "NGA").project.groups).toHaveLength(0);
+  });
+});
+
+describe("deselect", () => {
+  it("clears the active polity and returns the panel to the overview", () => {
+    const s = deselect(selectGroup(demo(), "g2"));
+    expect(s.ui.activeGroupId).toBeNull();
+    expect(s.ui.view).toEqual({ type: "overview" });
+  });
+  it("is a no-op when nothing is selected", () => {
+    const s = deselect(demo());
+    expect(deselect(s)).toBe(s);
   });
 });
 

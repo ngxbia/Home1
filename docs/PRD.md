@@ -19,7 +19,8 @@ Analysts, students, journalists, policy and advisory teams who want to **sketch 
 
 ### Map
 - Hover a territory → tooltip: name, population, GDP, group name if assigned.
-- **Paint mode** (default): click assigns the territory to the active group; clicking a member of the active group unassigns it. If there is no active group, one is created first. A territory belongs to at most one group.
+- **Paint mode** (default): click assigns the territory to the active group; clicking a member of the active group unassigns it. If no group is active, a click only shows the territory breakdown (nothing is edited). A territory belongs to at most one group.
+- Clicking empty map space (sea, background) or pressing Escape (when no dialog or menu is open) deselects: no active group, analysis panel back to the overview.
 - **Erase mode:** click unassigns.
 - **Inspect mode:** click opens the territory breakdown in the analysis panel.
 - Right-click → context menu: header (name · group or "unassigned"), *Country breakdown*, *Assign to {active group}* (if not already in it), *Start painting with this fill* (makes its group active), *Remove from {group}*.

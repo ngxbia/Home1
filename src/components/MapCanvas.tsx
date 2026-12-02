@@ -7,7 +7,7 @@ import { valueOf } from "../domain/dataset";
 import { formatValue } from "../domain/format";
 import type { Group, Iso3 } from "../domain/types";
 import { loadShapes, VIEW_H, VIEW_W, type MapShapes } from "../map/render";
-import { clickTerritory } from "../state/editor";
+import { clickTerritory, deselect } from "../state/editor";
 import { useEditor } from "../state/store";
 import { ic } from "./common";
 import { ContextMenu, type MenuAt } from "./ContextMenu";
@@ -77,6 +77,8 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
   const [tip, setTip] = useState<Tip | null>(null);
   const [menu, setMenu] = useState<MenuAt | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
+  const menuOpen = useRef(false);
+  menuOpen.current = menu !== null;
 
   // d3-zoom only computes the transform; React renders the DOM.
   useEffect(() => {
@@ -94,6 +96,19 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
       select(svg).on(".zoom", null);
     };
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;
+      const { ui } = useEditor.getState();
+      if (ui.dialog || menuOpen.current) return; // those overlays close first
+      apply(deselect);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [apply]);
 
   const zoomBy = (k: number) => svgRef.current && zoomRef.current?.scaleBy(select(svgRef.current), k);
   const zoomReset = () => svgRef.current && zoomRef.current?.transform(select(svgRef.current), zoomIdentity);
@@ -141,6 +156,10 @@ export function MapCanvas({ children }: { children?: ReactNode }) {
         role="group"
         aria-label={`Map of ${AFRICA.meta.scopeLabel}`}
         onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => {
+          // Empty map space (sea, graticule, background) deselects. d3-zoom swallows the click after a drag.
+          if (!(e.target as Element).classList.contains("territory")) apply(deselect);
+        }}
       >
         <PatternDefs groups={project.groups} />
         <g transform={transform.toString()}>

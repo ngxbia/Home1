@@ -86,10 +86,17 @@ export function clickTerritory(s: EditorState, code: Iso3): EditorState {
     case "erase":
       return withProject(s, unassign(s.project, code));
     case "paint": {
-      const [s2, gid] = ensureActive(s);
-      return withProject(s2, toggleMembership(s2.project, code, gid));
+      // Nothing selected: a click only looks (shows the breakdown), it never edits.
+      const g = activeGroup(s);
+      return g ? withProject(s, toggleMembership(s.project, code, g.id)) : inspectTerritory(s, code);
     }
   }
+}
+
+/** Click on empty map space / Escape: no polity selected, panel back to the overview. */
+export function deselect(s: EditorState): EditorState {
+  if (s.ui.activeGroupId === null && s.ui.view.type === "overview") return s;
+  return withUi(s, { activeGroupId: null, view: { type: "overview" } });
 }
 
 export function inspectTerritory(s: EditorState, code: Iso3, from?: string): EditorState {
